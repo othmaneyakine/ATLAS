@@ -1,0 +1,3177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js https://cdnjs.cloudflare.com/ajax/libs/echarts/5.6.0/echarts.min.js 'sha256-qnyIW1445GUWd888wOG8q6u2n/JZK7D5I2RWantGWdI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0a24">
+<meta name="description" content="ATLAS DISTRIBUTION · pilotage de la trésorerie, du recouvrement et du BFR. Application 100 % navigateur.">
+<title>ATLAS DISTRIBUTION · Trésorerie, recouvrement et BFR</title>
+<link rel="icon" href="data:,">
+<style id="anti-iframe">html{display:none !important;}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+/* ==========================================================================
+   DESIGN SYSTEM · écrit une seule fois, réutilisé partout
+   Palette : fond étoilé #0a0a24 · cartes en verre dépoli · texte #FFFFFF ·
+   principale #000A2E · accent #94AAFF · signaux vert / orange / rouge
+   ========================================================================== */
+:root {
+  /* Couleurs */
+  --c-fond: #0a0a24;
+  --c-principale: #000A2E;
+  --c-accent: #94AAFF;
+  --c-accent-fort: #C3D0FF;
+  --c-texte: #FFFFFF;
+  --c-texte-2: rgba(255, 255, 255, 0.82);
+  --c-texte-3: rgba(255, 255, 255, 0.68);
+  --c-verre: rgba(0, 10, 46, 0.46);
+  --c-verre-fort: rgba(0, 10, 46, 0.78);
+  --c-verre-clair: rgba(148, 170, 255, 0.08);
+  --c-bord: rgba(148, 170, 255, 0.24);
+  --c-bord-fort: rgba(148, 170, 255, 0.55);
+  --c-vert: #3DFFA8;
+  --c-orange: #FFB23F;
+  --c-rouge: #FF4F6E;
+  --c-bleu: #5CC8FF;
+  --c-gris: #9AA3C7;
+  /* Typographie : 2 polices, échelle fixe */
+  --f-titre: 'Cinzel', Georgia, 'Times New Roman', serif;
+  --f-texte: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --t-titre: 40px;
+  --t-sous-titre: 24px;
+  --t-chiffre: 56px;
+  --t-texte: 16px;
+  --t-legende: 13px;
+  /* Espacements : échelle de 8 px */
+  --e-1: 8px;
+  --e-2: 16px;
+  --e-3: 24px;
+  --e-4: 32px;
+  --e-5: 40px;
+  --e-6: 48px;
+  --e-8: 64px;
+  --e-12: 96px;
+  /* Rayons */
+  --r-1: 8px;
+  --r-2: 16px;
+  --r-3: 24px;
+  --r-rond: 999px;
+  /* Ombres et lueurs */
+  --o-carte: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  --o-survol: 0 16px 48px rgba(0, 0, 0, 0.55), 0 0 32px rgba(148, 170, 255, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --o-lueur: 0 0 24px rgba(148, 170, 255, 0.65);
+  --o-focus: 0 0 0 4px rgba(148, 170, 255, 0.35), 0 0 24px rgba(148, 170, 255, 0.65);
+  /* Verre dépoli */
+  --flou: blur(18px) saturate(160%);
+  /* Mouvement */
+  --d-rapide: 200ms;
+  --d-moyen: 400ms;
+  --courbe: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Mise en page */
+  --l-menu: 288px;
+  --l-rail: 88px;
+  --marge-ecran: 16px;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 50% 40%, #11113a 0%, var(--c-fond) 55%, #05051a 100%) fixed;
+  color: var(--c-texte);
+  font-family: var(--f-texte);
+  font-size: var(--t-texte);
+  line-height: 1.5;
+  font-feature-settings: 'tnum' 1, 'cv11' 1;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 3px; box-shadow: var(--o-focus); border-radius: var(--r-1); }
+h1, h2, h3, p, ol, ul, dl, dd { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+.visuellement-cache { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.icone { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.legende { font-size: var(--t-legende); color: var(--c-texte-3); line-height: 1.45; }
+.legende--titre { text-transform: uppercase; letter-spacing: 0.12em; font-weight: 600; color: var(--c-texte-2); margin-bottom: var(--e-1); }
+.nombre, .kpi__nombre, .villes__valeur, .faits dd { font-variant-numeric: tabular-nums; }
+
+/* Fond étoilé WebGL */
+#fond { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; pointer-events: none; }
+
+/* ---------- Verre dépoli (glassmorphism) ---------- */
+.verre {
+  background: linear-gradient(160deg, rgba(148, 170, 255, 0.10) 0%, var(--c-verre) 38%, rgba(0, 10, 46, 0.58) 100%);
+  border: 1px solid var(--c-bord);
+  border-radius: var(--r-3);
+  box-shadow: var(--o-carte);
+  -webkit-backdrop-filter: var(--flou);
+  backdrop-filter: var(--flou);
+}
+
+/* ---------- Mise en page ---------- */
+.app { position: relative; z-index: 1; --largeur-menu: var(--l-menu); }
+.app.rail { --largeur-menu: var(--l-rail); }
+.lien-evitement { position: absolute; left: var(--e-2); top: -64px; z-index: 50; padding: var(--e-1) var(--e-2); background: var(--c-accent); color: var(--c-principale); border-radius: var(--r-1); font-weight: 600; text-decoration: none; }
+.lien-evitement:focus-visible { top: var(--e-2); }
+.principal { margin-left: calc(var(--largeur-menu) + var(--marge-ecran)); padding: var(--e-5); min-height: 100vh; transition: margin-left var(--d-moyen) var(--courbe); }
+#contenu { max-width: 1600px; margin: 0 auto; outline: none; }
+
+/* ---------- Menu latéral ---------- */
+.menu {
+  position: fixed; z-index: 20; top: var(--marge-ecran); bottom: var(--marge-ecran); left: var(--marge-ecran);
+  width: var(--largeur-menu); padding: var(--e-3) var(--e-2);
+  display: flex; flex-direction: column; gap: var(--e-3);
+  overflow-y: auto; overflow-x: hidden; scrollbar-width: thin;
+  transition: width var(--d-moyen) var(--courbe);
+  border-radius: var(--r-3);
+}
+.marque { display: flex; align-items: center; gap: var(--e-1); min-height: 48px; }
+.marque__logo { width: 40px; height: 40px; flex: none; filter: drop-shadow(0 0 10px rgba(148, 170, 255, 0.8)); }
+.marque__texte { display: flex; flex-direction: column; line-height: 1.1; min-width: 0; }
+.marque__nom { font-family: var(--f-titre); font-size: var(--t-sous-titre); font-weight: 700; letter-spacing: 0.08em; text-shadow: 0 0 18px rgba(148, 170, 255, 0.85); }
+.marque__sous { font-size: var(--t-legende); letter-spacing: 0.32em; color: var(--c-accent); font-weight: 600; }
+.bouton-icone {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; flex: none;
+  border-radius: var(--r-2); border: 1px solid var(--c-bord); background: var(--c-verre-clair); color: var(--c-texte);
+  transition: background var(--d-rapide), border-color var(--d-rapide), transform var(--d-rapide), box-shadow var(--d-rapide);
+}
+.bouton-icone:hover { background: rgba(148, 170, 255, 0.18); border-color: var(--c-bord-fort); box-shadow: var(--o-lueur); }
+.replier { margin-left: auto; }
+.replier .icone { transition: transform var(--d-moyen) var(--courbe); }
+.app.rail .replier .icone { transform: rotate(180deg); }
+
+.nav { display: flex; flex-direction: column; gap: var(--e-1); }
+.nav-lien {
+  position: relative; width: 100%; display: flex; align-items: center; gap: var(--e-2);
+  padding: 12px var(--e-2); min-height: 48px; border: 1px solid transparent; border-radius: var(--r-2);
+  background: transparent; color: var(--c-texte-2); text-align: left; font-weight: 500;
+  transition: background var(--d-rapide), color var(--d-rapide), border-color var(--d-rapide), box-shadow var(--d-rapide);
+}
+.nav-lien:hover { background: rgba(148, 170, 255, 0.10); color: var(--c-texte); }
+.nav-lien[aria-current="page"] {
+  color: var(--c-texte); border-color: var(--c-bord-fort);
+  background: linear-gradient(90deg, rgba(148, 170, 255, 0.26), rgba(148, 170, 255, 0.06));
+  box-shadow: inset 3px 0 0 var(--couleur-vue, var(--c-accent)), 0 0 24px rgba(148, 170, 255, 0.25);
+}
+.nav-lien__icone { width: 22px; height: 22px; color: var(--couleur-vue, var(--c-accent)); filter: drop-shadow(0 0 6px var(--couleur-vue, var(--c-accent))); }
+.nav-lien__texte { flex: 1; min-width: 0; line-height: 1.25; }
+.nav-lien__point { width: 8px; height: 8px; border-radius: 50%; background: var(--couleur-vue, var(--c-accent)); box-shadow: 0 0 12px var(--couleur-vue, var(--c-accent)); opacity: 0; transition: opacity var(--d-rapide); }
+.nav-lien[aria-current="page"] .nav-lien__point { opacity: 1; }
+
+/* Rail d'icônes */
+.app.rail .marque__texte, .app.rail .nav-lien__texte, .app.rail .nav-lien__point, .app.rail .sync, .app.rail .menu__pied { display: none; }
+.app.rail .marque { flex-direction: column; }
+.app.rail .replier { margin-left: 0; }
+.app.rail .nav-lien { justify-content: center; padding: 12px 0; }
+.sync-icone { display: none; }
+.app.rail .sync-icone {
+  position: relative; display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto;
+  border-radius: var(--r-2); border: 1px solid var(--c-bord); background: var(--c-verre-clair); color: var(--c-texte);
+}
+.app.rail .sync-icone:hover { border-color: var(--c-bord-fort); box-shadow: var(--o-lueur); }
+.sync-icone .pastille { position: absolute; top: 8px; right: 8px; }
+
+/* ---------- Panneau de synchronisation ---------- */
+.sync {
+  display: flex; flex-direction: column; gap: 12px; padding: var(--e-2);
+  border-radius: var(--r-2); border: 1px solid var(--c-bord);
+  background: linear-gradient(160deg, rgba(148, 170, 255, 0.12), rgba(0, 10, 46, 0.40));
+}
+.sync__ligne { display: flex; align-items: center; justify-content: space-between; gap: var(--e-1); }
+.sync__titre { font-weight: 600; letter-spacing: 0.02em; }
+.sync__etat { display: flex; align-items: flex-start; gap: 10px; font-size: var(--t-legende); color: var(--c-texte-2); line-height: 1.4; }
+.sync__etat .pastille { margin-top: 3px; }
+.sync__raison { font-size: var(--t-legende); color: var(--c-texte-2); padding: var(--e-1) 12px; border-radius: var(--r-1); background: rgba(255, 79, 110, 0.10); border: 1px solid rgba(255, 79, 110, 0.35); }
+.sync__infos { display: grid; gap: 4px; font-size: var(--t-legende); }
+.sync__infos div { display: flex; justify-content: space-between; gap: var(--e-1); }
+.sync__infos dt { color: var(--c-texte-3); }
+.sync__infos dd { color: var(--c-texte); font-weight: 500; text-align: right; overflow-wrap: anywhere; min-width: 0; }
+.sync__boutons { display: flex; flex-direction: column; gap: var(--e-1); }
+
+/* Interrupteur 44 × 24 px */
+.interrupteur {
+  position: relative; flex: none; width: 44px; height: 24px; padding: 0;
+  border-radius: var(--r-rond); border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(154, 163, 199, 0.35);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+  transition: background var(--d-rapide) ease, border-color var(--d-rapide) ease, box-shadow var(--d-rapide) ease;
+}
+.interrupteur__rond {
+  position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%;
+  background: #FFFFFF; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  transition: transform var(--d-rapide) ease;
+}
+.interrupteur[aria-checked="true"] { background: var(--c-accent); border-color: var(--c-accent-fort); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25), 0 0 16px rgba(148, 170, 255, 0.85); }
+.interrupteur[aria-checked="true"] .interrupteur__rond { transform: translateX(20px); }
+
+/* Pastille d'état */
+.pastille { position: relative; display: inline-block; width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--c-gris); }
+.pastille--vert, .pastille--vert-fixe { background: var(--c-vert); box-shadow: 0 0 12px var(--c-vert); }
+.pastille--vert::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--c-vert); animation: pulsation 2.4s ease-out infinite; }
+.pastille--gris { background: var(--c-gris); }
+.pastille--bleu { background: var(--c-bleu); box-shadow: 0 0 12px var(--c-bleu); }
+.pastille--orange { background: var(--c-orange); box-shadow: 0 0 12px var(--c-orange); }
+.pastille--rouge { background: var(--c-rouge); box-shadow: 0 0 12px var(--c-rouge); }
+@keyframes pulsation { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(1.8); opacity: 0; } }
+
+.menu__pied { margin-top: auto; }
+.lien-discret { background: none; border: 0; padding: var(--e-1) 0; color: var(--c-texte-3); font-size: var(--t-legende); text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; gap: 6px; }
+.lien-discret:hover { color: var(--c-texte); }
+.lien-discret .icone { width: 16px; height: 16px; }
+
+/* ---------- Boutons ---------- */
+.bouton {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--e-1);
+  min-height: 44px; padding: 10px var(--e-3); border-radius: var(--r-rond);
+  border: 1px solid transparent; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap;
+  transition: transform var(--d-rapide) var(--courbe), box-shadow var(--d-rapide), background var(--d-rapide), border-color var(--d-rapide);
+}
+.bouton:hover { transform: translateY(-1px); }
+.bouton--principal { background: linear-gradient(135deg, #B8C6FF 0%, var(--c-accent) 55%, #7A92FF 100%); color: var(--c-principale); box-shadow: 0 0 28px rgba(148, 170, 255, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.6); }
+.bouton--principal:hover { box-shadow: 0 0 40px rgba(148, 170, 255, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.7); }
+.bouton--secondaire { background: rgba(148, 170, 255, 0.12); border-color: var(--c-bord-fort); color: var(--c-texte); }
+.bouton--secondaire:hover { background: rgba(148, 170, 255, 0.22); box-shadow: var(--o-lueur); }
+.bouton--fantome { background: transparent; border-color: var(--c-bord); color: var(--c-texte-2); }
+.bouton--fantome:hover { color: var(--c-texte); border-color: var(--c-bord-fort); }
+.bouton--alerte { background: rgba(255, 178, 63, 0.16); border-color: var(--c-orange); color: #FFFFFF; box-shadow: 0 0 18px rgba(255, 178, 63, 0.45); }
+.bouton--danger { background: linear-gradient(135deg, #FF8099, var(--c-rouge)); color: #1A0008; box-shadow: 0 0 24px rgba(255, 79, 110, 0.7); }
+.bouton--petit { min-height: 40px; padding: var(--e-1) var(--e-2); font-size: var(--t-legende); white-space: normal; text-align: center; }
+
+/* ---------- En-tête d'écran ---------- */
+.entete { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--e-3); margin-bottom: var(--e-3); }
+.entete__textes { min-width: 0; flex: 1 1 420px; }
+.surtitre { font-size: var(--t-legende); letter-spacing: 0.2em; text-transform: uppercase; color: var(--c-accent); font-weight: 600; text-shadow: 0 0 14px rgba(148, 170, 255, 0.8); }
+.titre { font-family: var(--f-titre); font-size: var(--t-titre); font-weight: 700; line-height: 1.15; letter-spacing: 0.02em; margin: var(--e-1) 0; overflow-wrap: anywhere; text-shadow: 0 0 28px rgba(148, 170, 255, 0.75), 0 0 2px rgba(255, 255, 255, 0.6); outline: none; }
+.entete__sous-titre { color: var(--c-texte-2); }
+.entete__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); }
+.badge-audit { display: inline-flex; align-items: center; gap: var(--e-1); padding: 6px 14px; border-radius: var(--r-rond); font-size: var(--t-legende); font-weight: 600; border: 1px solid; }
+.badge-audit .icone { width: 16px; height: 16px; }
+.badge-audit--ok { color: var(--c-vert); border-color: rgba(61, 255, 168, 0.45); background: rgba(61, 255, 168, 0.08); text-shadow: 0 0 10px rgba(61, 255, 168, 0.6); }
+.badge-audit--alerte { color: var(--c-orange); border-color: rgba(255, 178, 63, 0.5); background: rgba(255, 178, 63, 0.08); }
+
+/* ---------- Réponse principale ---------- */
+.reponse { padding: var(--e-3) var(--e-4); margin-bottom: var(--e-3); border-color: var(--c-bord-fort); box-shadow: var(--o-carte), 0 0 40px rgba(148, 170, 255, 0.18); }
+.reponse__ligne { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); }
+.reponse__titre { font-family: var(--f-titre); font-size: var(--t-sous-titre); font-weight: 600; line-height: 1.3; flex: 1 1 320px; text-shadow: 0 0 18px rgba(148, 170, 255, 0.55); }
+.reponse__detail { margin-top: var(--e-1); color: var(--c-texte-2); }
+
+/* Puces de statut : toujours une icône et un mot */
+.puce { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 8px; border-radius: var(--r-rond); font-size: var(--t-legende); font-weight: 700; letter-spacing: 0.02em; border: 1px solid; white-space: nowrap; }
+.puce .icone { width: 16px; height: 16px; stroke-width: 2.2; }
+.puce--vert { color: var(--c-vert); border-color: rgba(61, 255, 168, 0.55); background: rgba(61, 255, 168, 0.10); text-shadow: 0 0 10px rgba(61, 255, 168, 0.7); }
+.puce--orange { color: var(--c-orange); border-color: rgba(255, 178, 63, 0.6); background: rgba(255, 178, 63, 0.10); text-shadow: 0 0 10px rgba(255, 178, 63, 0.7); }
+.puce--rouge { color: var(--c-rouge); border-color: rgba(255, 79, 110, 0.6); background: rgba(255, 79, 110, 0.12); text-shadow: 0 0 10px rgba(255, 79, 110, 0.75); }
+.puce--neutre { color: var(--c-accent); border-color: rgba(148, 170, 255, 0.55); background: rgba(148, 170, 255, 0.10); text-shadow: 0 0 10px rgba(148, 170, 255, 0.7); }
+
+/* ---------- Grilles ---------- */
+.grille { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--e-3); }
+.kpis { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-3); }
+.bloc { padding: var(--e-3); display: flex; flex-direction: column; gap: var(--e-1); min-width: 0; transition: transform var(--d-moyen) var(--courbe), box-shadow var(--d-moyen), border-color var(--d-moyen); }
+.bloc--jauge { grid-column: span 5; }
+.bloc--carte { grid-column: span 7; }
+.bloc--a { grid-column: span 7; }
+.bloc--b { grid-column: span 5; }
+.bloc--plein { grid-column: 1 / -1; }
+.bloc__tete { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); }
+.bloc__tete--filtres { flex-wrap: wrap; }
+.bloc__titre { font-family: var(--f-titre); font-size: var(--t-sous-titre); font-weight: 600; line-height: 1.25; text-shadow: 0 0 16px rgba(148, 170, 255, 0.55); }
+
+/* ---------- Cartes KPI avec jauge ---------- */
+.kpi {
+  --c-statut: var(--c-accent);
+  position: relative; padding: var(--e-3); display: flex; flex-direction: column; gap: var(--e-2); min-width: 0;
+  transition: transform var(--d-moyen) var(--courbe), box-shadow var(--d-moyen), border-color var(--d-moyen);
+}
+.kpi::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--c-statut) 22%, transparent), transparent 60%); }
+.kpi--vert { --c-statut: var(--c-vert); }
+.kpi--orange { --c-statut: var(--c-orange); }
+.kpi--rouge { --c-statut: var(--c-rouge); }
+.kpi--neutre { --c-statut: var(--c-accent); }
+.kpi:hover, .bloc:hover { transform: translateY(-4px); box-shadow: var(--o-survol); border-color: var(--c-bord-fort); }
+.kpi__tete { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--e-1); }
+.kpi__label { font-family: var(--f-texte); font-size: var(--t-legende); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--c-texte-2); }
+.kpi__valeur { position: relative; display: flex; align-items: baseline; gap: var(--e-1); flex-wrap: wrap; min-width: 0; }
+.kpi__nombre { font-size: var(--t-chiffre); font-weight: 600; line-height: 1; letter-spacing: -0.03em; color: #FFFFFF; text-shadow: 0 0 24px var(--c-statut), 0 0 2px rgba(255, 255, 255, 0.8); white-space: nowrap; }
+.kpi__unite { font-size: var(--t-sous-titre); font-weight: 600; color: var(--c-statut); text-shadow: 0 0 14px var(--c-statut); white-space: nowrap; }
+.kpi__pied { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1); font-size: var(--t-legende); color: var(--c-texte-2); }
+.metre { position: relative; height: 8px; border-radius: var(--r-rond); background: rgba(148, 170, 255, 0.14); overflow: visible; }
+.metre__rempli { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--c-accent), var(--c-statut)); box-shadow: 0 0 14px var(--c-statut); transition: width 900ms var(--courbe); }
+.metre__repere { position: absolute; top: -4px; width: 2px; height: 16px; margin-left: -1px; border-radius: 2px; background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 6px rgba(255, 255, 255, 0.8); }
+.maj { animation: illumination 2s ease-out; }
+@keyframes illumination {
+  0% { box-shadow: var(--o-carte), 0 0 0 2px var(--c-accent-fort), 0 0 56px rgba(148, 170, 255, 0.95); border-color: var(--c-accent-fort); }
+  100% { box-shadow: var(--o-carte); }
+}
+
+/* Infobulles des formules */
+.info-groupe { position: relative; display: inline-flex; }
+.info { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--c-bord); background: var(--c-verre-clair); color: var(--c-accent); }
+.info .icone { width: 18px; height: 18px; }
+.info:hover { border-color: var(--c-bord-fort); box-shadow: var(--o-lueur); }
+.infobulle {
+  position: absolute; z-index: 30; right: 0; top: calc(100% + 8px); width: min(300px, 76vw);
+  padding: 12px 14px; border-radius: var(--r-2); font-size: var(--t-legende); line-height: 1.5; color: var(--c-texte); font-weight: 400; letter-spacing: 0; text-transform: none;
+  background: var(--c-verre-fort); border: 1px solid var(--c-bord-fort); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 18px rgba(148, 170, 255, 0.3);
+  -webkit-backdrop-filter: var(--flou); backdrop-filter: var(--flou);
+  opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity var(--d-rapide), transform var(--d-rapide), visibility var(--d-rapide);
+}
+.info:hover + .infobulle, .info:focus-visible + .infobulle, .info:focus + .infobulle { opacity: 1; visibility: visible; transform: translateY(0); }
+
+/* ---------- Jauge, carte, graphiques ---------- */
+.graph { width: 100%; min-width: 0; }
+.graph--jauge { height: 300px; }
+.graph--radar { height: 420px; }
+.bloc--a .graph--radar, .bloc--b .graph--radar { flex: 1 1 auto; min-height: 420px; }
+.graph--aire { height: 420px; }
+.jauge__puce { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--e-2); }
+.faits { display: grid; gap: 0; margin-top: var(--e-2); border-radius: var(--r-2); border: 1px solid var(--c-bord); background: rgba(148, 170, 255, 0.06); overflow: hidden; }
+.faits div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--e-2); padding: 10px var(--e-2); min-width: 0; }
+.faits div + div { border-top: 1px solid rgba(148, 170, 255, 0.14); }
+.faits dt { font-size: var(--t-legende); color: var(--c-texte-3); }
+.faits dd { font-weight: 600; white-space: nowrap; }
+.carte-maroc { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--e-4); align-items: start; }
+.graph--carte { height: 640px; }
+.client__nom { display: block; font-weight: 600; }
+.client__info { display: block; font-size: var(--t-legende); color: var(--c-texte-3); font-weight: 400; }
+.carte-maroc__liste { min-width: 0; }
+.villes { display: flex; flex-direction: column; gap: 6px; counter-reset: none; }
+.villes__ligne { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: var(--e-1); padding: 6px 10px; border-radius: var(--r-1); font-size: var(--t-legende); overflow: hidden; }
+.villes__barre { position: absolute; left: 0; bottom: 0; height: 2px; opacity: 0.9; box-shadow: 0 0 10px currentColor; border-radius: 2px; }
+.villes__rang { color: var(--c-texte-3); font-variant-numeric: tabular-nums; }
+.villes__nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.villes__valeur { font-weight: 600; white-space: nowrap; }
+.villes__hors { margin-top: var(--e-1); }
+
+/* Infobulles ECharts (construites en DOM) */
+.bulle-graph { display: grid; gap: 4px; min-width: 180px; font-family: var(--f-texte); }
+.bulle-graph__titre { font-size: var(--t-legende); margin-bottom: 2px; }
+.bulle-graph__ligne { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: var(--e-1); font-size: var(--t-legende); }
+.bulle-graph__ligne b { font-variant-numeric: tabular-nums; }
+.bulle-graph__puce { width: 8px; height: 8px; border-radius: 50%; }
+
+/* ---------- Points d'attention ---------- */
+.points { display: grid; gap: var(--e-2); margin-top: var(--e-1); }
+.bloc--plein .points { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.point { padding: var(--e-2); border-radius: var(--r-2); background: rgba(148, 170, 255, 0.06); border: 1px solid var(--c-bord); border-left-width: 3px; }
+.point--vert { border-left-color: var(--c-vert); }
+.point--orange { border-left-color: var(--c-orange); }
+.point--rouge { border-left-color: var(--c-rouge); }
+.point__tete { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1); margin-bottom: var(--e-1); }
+.point__titre { font-size: var(--t-texte); font-weight: 600; }
+.point__texte { color: var(--c-texte-2); }
+
+/* ---------- Tableau et filtres ---------- */
+.filtres { display: flex; flex-wrap: wrap; gap: var(--e-1); }
+.champ { min-height: 44px; padding: 10px var(--e-2); border-radius: var(--r-rond); border: 1px solid var(--c-bord); background: rgba(0, 10, 46, 0.55); color: var(--c-texte); min-width: 0; }
+.champ::placeholder { color: var(--c-texte-3); }
+.champ:hover { border-color: var(--c-bord-fort); }
+.champ--choix { padding-right: var(--e-5); appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--c-accent) 50%), linear-gradient(135deg, var(--c-accent) 50%, transparent 50%); background-position: calc(100% - 22px) 52%, calc(100% - 16px) 52%; background-size: 6px 6px; background-repeat: no-repeat; }
+.champ--choix option { background: var(--c-principale); color: var(--c-texte); }
+.tableau-conteneur { width: 100%; margin-top: var(--e-1); }
+.tableau { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--t-texte); }
+.tableau th, .tableau td { padding: 12px var(--e-2); text-align: left; border-bottom: 1px solid rgba(148, 170, 255, 0.14); vertical-align: middle; }
+.tableau thead th { font-size: var(--t-legende); text-transform: uppercase; letter-spacing: 0.1em; color: var(--c-texte-3); font-weight: 700; border-bottom-color: var(--c-bord-fort); }
+.tableau tbody th { font-weight: 600; }
+.tableau tbody tr { transition: background var(--d-rapide); }
+.tableau tbody tr:hover { background: rgba(148, 170, 255, 0.08); }
+.tableau .nombre { text-align: right; white-space: nowrap; }
+.tableau__vide { text-align: center !important; color: var(--c-texte-3); padding: var(--e-4) !important; }
+
+/* ---------- États : chargement, vide, erreur ---------- */
+.etat { display: flex; flex-direction: column; gap: var(--e-3); }
+.etat--vide, .etat--erreur { align-items: center; text-align: center; padding: var(--e-6) var(--e-4); max-width: 760px; margin: var(--e-6) auto; }
+.etat__icone { width: 64px; height: 64px; color: var(--c-accent); filter: drop-shadow(0 0 16px rgba(148, 170, 255, 0.9)); stroke-width: 1.4; }
+.etat--erreur .etat__icone { color: var(--c-rouge); filter: drop-shadow(0 0 16px rgba(255, 79, 110, 0.9)); }
+.etat__texte { color: var(--c-texte-2); max-width: 560px; }
+.etat__note { font-size: var(--t-legende); color: var(--c-orange); padding: var(--e-1) var(--e-2); border-radius: var(--r-2); border: 1px solid rgba(255, 178, 63, 0.45); background: rgba(255, 178, 63, 0.08); }
+.etat__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--e-2); }
+.zone-depot { width: 100%; padding: var(--e-4); border-radius: var(--r-3); border: 2px dashed var(--c-bord-fort); background: rgba(148, 170, 255, 0.05); display: flex; flex-direction: column; align-items: center; gap: var(--e-1); cursor: pointer; transition: background var(--d-rapide), box-shadow var(--d-rapide); }
+.zone-depot:hover { background: rgba(148, 170, 255, 0.12); box-shadow: var(--o-lueur); }
+.zone-depot__icone { width: 40px; height: 40px; color: var(--c-accent); }
+.squelette { border-radius: var(--r-3); background: linear-gradient(100deg, rgba(148, 170, 255, 0.06) 30%, rgba(148, 170, 255, 0.18) 50%, rgba(148, 170, 255, 0.06) 70%); background-size: 300% 100%; animation: miroitement 1.6s linear infinite; border: 1px solid var(--c-bord); }
+.squelette--titre { height: 56px; width: min(520px, 80%); }
+.squelette--reponse { height: 96px; }
+.squelette--kpi { height: 188px; }
+.squelette--jauge { grid-column: span 5; height: 420px; }
+.squelette--carte { grid-column: span 7; height: 420px; }
+@keyframes miroitement { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+
+/* ---------- Dépôt de fichier sur la page ---------- */
+.depot { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(0, 10, 46, 0.72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); pointer-events: none; }
+.depot__cadre { padding: var(--e-6) var(--e-8); border-radius: var(--r-3); border: 2px dashed var(--c-accent); text-align: center; box-shadow: 0 0 60px rgba(148, 170, 255, 0.6); }
+.depot__cadre .icone { width: 56px; height: 56px; color: var(--c-accent); margin-bottom: var(--e-2); }
+.depot__titre { font-family: var(--f-titre); font-size: var(--t-sous-titre); }
+
+/* ---------- Notifications ---------- */
+.toasts { position: fixed; z-index: 70; right: var(--e-3); bottom: var(--e-3); display: flex; flex-direction: column; gap: var(--e-1); width: min(420px, calc(100vw - 32px)); pointer-events: none; }
+.toast {
+  pointer-events: auto; display: grid; grid-template-columns: 24px minmax(0, 1fr) 32px; align-items: start; gap: 12px;
+  padding: 14px var(--e-2); border-radius: var(--r-2); border: 1px solid var(--c-bord-fort);
+  background: var(--c-verre-fort); -webkit-backdrop-filter: var(--flou); backdrop-filter: var(--flou);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); animation: entree-toast 260ms var(--courbe);
+}
+.toast--sortie { opacity: 0; transform: translateY(8px); transition: opacity 200ms, transform 200ms; }
+.toast__icone { width: 24px; height: 24px; }
+.toast--succes .toast__icone { color: var(--c-vert); filter: drop-shadow(0 0 8px var(--c-vert)); }
+.toast--info .toast__icone { color: var(--c-accent); filter: drop-shadow(0 0 8px var(--c-accent)); }
+.toast--attention .toast__icone { color: var(--c-orange); filter: drop-shadow(0 0 8px var(--c-orange)); }
+.toast--erreur .toast__icone { color: var(--c-rouge); filter: drop-shadow(0 0 8px var(--c-rouge)); }
+.toast--erreur { border-color: rgba(255, 79, 110, 0.6); }
+.toast__titre { font-weight: 600; font-size: var(--t-legende); line-height: 1.4; }
+.toast__mot { color: var(--c-texte-3); }
+.toast__texte { font-size: var(--t-legende); color: var(--c-texte-2); margin-top: 4px; }
+.toast__fermer { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--c-texte-3); }
+.toast__fermer:hover { color: var(--c-texte); background: rgba(148, 170, 255, 0.14); }
+.toast__fermer .icone { width: 16px; height: 16px; }
+@keyframes entree-toast { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Fenêtre de confirmation ---------- */
+.dialogue { width: min(480px, calc(100vw - 32px)); padding: var(--e-4); color: var(--c-texte); }
+.dialogue::backdrop { background: rgba(0, 4, 20, 0.7); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.dialogue p { margin: var(--e-2) 0 var(--e-3); color: var(--c-texte-2); }
+.dialogue__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--e-1); }
+
+/* ---------- Pied de page ---------- */
+.pied { max-width: 1600px; margin: var(--e-5) auto 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); font-size: var(--t-legende); color: var(--c-texte-3); }
+
+/* ---------- Téléphone : bande de synchronisation en haut, onglets en bas ---------- */
+.bande-sync, .onglets { display: none; }
+
+/* ---------- Adaptation aux écrans ---------- */
+@media (max-width: 1099px) {
+  .principal { margin-left: calc(var(--l-rail) + var(--marge-ecran)); padding: var(--e-4) var(--e-3); }
+  .app:not(.rail) .menu { box-shadow: 0 0 0 100vmax rgba(0, 4, 20, 0.55), var(--o-carte); }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bloc--jauge, .bloc--carte, .bloc--a, .bloc--b, .squelette--jauge, .squelette--carte { grid-column: 1 / -1; }
+  .bloc--plein .points { grid-template-columns: 1fr; }
+}
+@media (max-width: 860px) {
+  .carte-maroc { grid-template-columns: 1fr; }
+  .carte-maroc .villes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-2); }
+  .graph--carte { height: 480px; }
+}
+/* Tableau en fiches empilées sur tablette et téléphone */
+@media (max-width: 900px) {
+  .tableau thead { display: none; }
+  .tableau, .tableau tbody, .tableau tr, .tableau th, .tableau td { display: block; width: 100%; }
+  .tableau tr { padding: 12px 0; border-bottom: 1px solid var(--c-bord); }
+  .tableau th, .tableau td { border: 0; padding: 4px 0; display: flex; justify-content: space-between; align-items: center; gap: var(--e-2); text-align: right; }
+  .tableau tbody th { display: block; text-align: left; padding-bottom: var(--e-1); }
+  .tableau td::before { content: attr(data-label); color: var(--c-texte-3); font-size: var(--t-legende); text-align: left; }
+  .tableau .nombre { text-align: right; }
+  .tableau__vide { display: block !important; }
+  .tableau__vide::before { content: none !important; }
+}
+@media (max-width: 720px) {
+  .menu { display: none; }
+  .principal { margin-left: 0; padding: 88px var(--e-2) 112px; }
+  .kpis { grid-template-columns: 1fr; gap: var(--e-2); }
+  .grille { gap: var(--e-2); }
+  .bloc, .kpi { padding: var(--e-2); }
+  .reponse { padding: var(--e-2); }
+  .graph--radar, .graph--aire { height: 360px; }
+  .graph--carte { height: 440px; }
+  .carte-maroc .villes { grid-template-columns: 1fr; }
+  .graph--jauge { height: 260px; }
+  .faits { grid-template-columns: 1fr; }
+  .entete__actions { width: 100%; }
+  .entete__actions .bouton--principal { flex: 1; }
+  .toasts { left: var(--e-2); right: var(--e-2); bottom: 96px; width: auto; }
+  .bande-sync {
+    display: flex; align-items: center; gap: 12px; position: fixed; z-index: 25;
+    top: var(--e-1); left: var(--e-1); right: var(--e-1); min-height: 60px; padding: var(--e-1) 12px var(--e-1) var(--e-2);
+    border-radius: var(--r-2);
+  }
+  .bande-sync__texte { flex: 1; min-width: 0; font-size: var(--t-legende); line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .bande-sync .bouton-icone { width: 44px; height: 44px; }
+  .onglets {
+    display: block; position: fixed; z-index: 25; left: var(--e-1); right: var(--e-1); bottom: var(--e-1);
+    padding: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); border-radius: var(--r-3);
+  }
+  .onglets__liste { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 4px; }
+  .onglet {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; padding: 6px 2px;
+    border: 1px solid transparent; border-radius: var(--r-2); background: transparent; color: var(--c-texte-3); font-size: var(--t-legende); font-weight: 600; min-width: 0;
+  }
+  .onglet span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .onglet .icone { width: 22px; height: 22px; color: var(--couleur-vue, var(--c-accent)); }
+  .onglet[aria-current="page"] { color: var(--c-texte); background: rgba(148, 170, 255, 0.18); border-color: var(--c-bord-fort); box-shadow: 0 0 18px rgba(148, 170, 255, 0.35); }
+  .filtres, .filtres .champ { width: 100%; }
+  .depot__cadre { padding: var(--e-4); margin: var(--e-2); }
+}
+
+/* ---------- Réduire les animations ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .kpi:hover, .bloc:hover, .bouton:hover { transform: none; }
+  .maj { box-shadow: var(--o-carte), 0 0 0 2px var(--c-accent-fort), 0 0 40px rgba(148, 170, 255, 0.8); }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-global" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></symbol>
+  <symbol id="i-filature" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="3" rx="1"/><rect x="6" y="18.5" width="12" height="3" rx="1"/><path d="M8 5.5v13M16 5.5v13M8 8.5l8 2M8 12l8 2M8 15.5l8 2"/></symbol>
+  <symbol id="i-confection" viewBox="0 0 24 24"><path d="M8.5 3 3 6l2 5 3-1.2V21h8V9.8l3 1.2 2-5-5.5-3a3.5 3.5 0 0 1-7 0z"/></symbol>
+  <symbol id="i-linge" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M9.5 20v-5.5h5V20"/></symbol>
+  <symbol id="i-couches" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/></symbol>
+  <symbol id="i-lien" viewBox="0 0 24 24"><path d="M9 7V3M15 7V3"/><path d="M7 7h10v4a5 5 0 0 1-10 0V7z"/><path d="M12 16v5"/></symbol>
+  <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V15"/></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19.5h16"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.8L16.2 9.5"/></symbol>
+  <symbol id="i-alerte" viewBox="0 0 24 24"><path d="M10.3 4.2 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17h.01"/></symbol>
+  <symbol id="i-erreur" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></symbol>
+  <symbol id="i-replier" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+  <symbol id="i-corbeille" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-fichier" viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/><path d="m9 12 6 6M15 12l-6 6"/></symbol>
+  <symbol id="i-fermer" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-depot" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 9.5"/><path d="M12 12v9M9 15l3-3 3 3"/></symbol>
+  <symbol id="i-bouclier" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.2 7.5 9.5 4.3-1.3 7.5-5 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+</svg>
+
+<canvas id="fond" aria-hidden="true"></canvas>
+
+<div id="app" class="app">
+  <a class="lien-evitement" href="#contenu" id="lien-evitement">Aller au contenu</a>
+
+  <aside class="menu verre" aria-label="Menu principal">
+    <div class="marque">
+      <svg class="marque__logo" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+        <defs><linearGradient id="g-logo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C3D0FF"/><stop offset="1" stop-color="#94AAFF"/></linearGradient></defs>
+        <path d="M20 3 36 35H4z" fill="none" stroke="url(#g-logo)" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M11.5 26h17" stroke="#5fe6a0" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="20" cy="16" r="2.6" fill="#eafff2"/>
+      </svg>
+      <div class="marque__texte"><span class="marque__nom">ATLAS</span><span class="marque__sous">DISTRIBUTION</span></div>
+      <button id="btn-replier" class="bouton-icone replier" type="button" aria-expanded="true" aria-controls="nav-liste" aria-label="Replier le menu"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-replier"/></svg></button>
+    </div>
+
+    <nav aria-label="Périmètres">
+      <ul id="nav-liste" class="nav"></ul>
+    </nav>
+
+    <section class="sync" aria-label="Synchronisation des données">
+      <div class="sync__ligne">
+        <span class="sync__titre" id="lbl-sync">Synchronisation</span>
+        <button class="interrupteur" type="button" role="switch" aria-checked="true" aria-labelledby="lbl-sync" data-sync="interrupteur"><span class="interrupteur__rond"></span></button>
+      </div>
+      <p class="sync__etat" aria-live="polite"><span class="pastille pastille--bleu" data-sync="pastille"></span><span data-sync="texte">Lecture en cours…</span></p>
+      <p class="sync__raison" data-sync="raison" hidden></p>
+      <button class="bouton bouton--alerte bouton--petit" type="button" data-sync="reconnecter" hidden><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-sync"/></svg><span>Reconnecter</span></button>
+      <dl class="sync__infos">
+        <div><dt>Fichier</dt><dd data-sync="fichier">aucun</dd></div>
+        <div><dt>Dernière mise à jour</dt><dd data-sync="heure">—</dd></div>
+        <div><dt>Mode</dt><dd data-sync="mode">—</dd></div>
+      </dl>
+      <p class="legende" data-sync="mode-info" hidden></p>
+      <div class="sync__boutons">
+        <button class="bouton bouton--secondaire bouton--petit" type="button" data-sync="connecter"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-lien"/></svg><span>Connecter mon fichier Excel</span></button>
+        <button class="bouton bouton--fantome bouton--petit" type="button" data-sync="importer"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-import"/></svg><span>Importer un fichier</span></button>
+      </div>
+    </section>
+
+    <button id="btn-sync-rail" class="sync-icone" type="button" data-sync="icone" aria-label="Synchronisation" title="Synchronisation"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-sync"/></svg><span class="pastille" data-sync="pastille"></span></button>
+
+    <div class="menu__pied">
+      <button class="lien-discret" type="button" data-action="effacer"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-corbeille"/></svg><span>Effacer mes données</span></button>
+    </div>
+  </aside>
+
+  <div class="bande-sync verre" role="region" aria-label="Synchronisation des données">
+    <span class="pastille pastille--bleu" data-sync="pastille"></span>
+    <span class="bande-sync__texte" data-sync="texte" aria-live="polite">Lecture en cours…</span>
+    <button class="bouton-icone" type="button" data-sync="reconnecter" aria-label="Reconnecter le fichier" hidden><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-sync"/></svg></button>
+    <button class="bouton-icone" type="button" data-sync="importer" aria-label="Importer un fichier"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-import"/></svg></button>
+    <button class="interrupteur" type="button" role="switch" aria-checked="true" aria-label="Synchronisation" data-sync="interrupteur"><span class="interrupteur__rond"></span></button>
+  </div>
+
+  <div class="principal">
+    <main id="contenu" tabindex="-1"></main>
+    <footer class="pied">
+      <span><svg class="icone" aria-hidden="true" focusable="false" style="width:16px;height:16px;vertical-align:-3px"><use href="#i-bouclier"/></svg> Fichier lu uniquement dans ce navigateur · aucune donnée envoyée sur Internet</span>
+      <button class="lien-discret" type="button" data-action="effacer"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-corbeille"/></svg><span>Effacer mes données</span></button>
+    </footer>
+  </div>
+
+  <nav class="onglets verre" aria-label="Périmètres (téléphone)">
+    <div id="onglets-liste" class="onglets__liste"></div>
+  </nav>
+</div>
+
+<div id="depot" class="depot" hidden>
+  <div class="depot__cadre verre">
+    <svg class="icone" aria-hidden="true" focusable="false"><use href="#i-depot"/></svg>
+    <p class="depot__titre">Déposez votre fichier Excel</p>
+    <p class="legende">Il sera suivi en direct si votre navigateur le permet.</p>
+  </div>
+</div>
+
+<div id="toasts" class="toasts" aria-live="polite" aria-relevant="additions"></div>
+
+<dialog id="dlg-confirmer" class="dialogue verre" aria-labelledby="dlg-titre" aria-describedby="dlg-texte">
+  <h2 id="dlg-titre" class="bloc__titre">Confirmer</h2>
+  <p id="dlg-texte"></p>
+  <div class="dialogue__actions">
+    <button id="dlg-annuler" class="bouton bouton--secondaire" type="button">Annuler</button>
+    <button id="dlg-ok" class="bouton bouton--danger" type="button">Confirmer</button>
+  </div>
+</dialog>
+
+<input id="entree-fichier" type="file" accept=".xlsx,.xlsm,.xls,.csv" hidden>
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.6.0/echarts.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+'use strict';
+/* ==========================================================================
+   ATLAS DISTRIBUTION · Pilotage de la trésorerie, du recouvrement et du BFR
+   Application 100 % navigateur : aucune donnée ne quitte cet appareil.
+   Sections : 1. Configuration · 2. Sécurité · 3. Lecture des données ·
+   4. Calculs · 5. Affichage · 6. Graphiques · 7. Synchronisation ·
+   8. Fond étoilé · 9. Démarrage
+   ========================================================================== */
+(() => {
+
+/* ==========================================================================
+   1. CONFIGURATION
+   ========================================================================== */
+
+/* Le contrat de format : toute la lecture et la validation passent par lui. */
+const FORMAT_ATTENDU = Object.freeze({
+  factures: Object.freeze({
+    onglets: Object.freeze(['Data', 'Factures', 'Données']),
+    description: 'Une ligne par facture client',
+    colonnes: Object.freeze([
+      Object.freeze({ cle: 'numero', nom: 'N° de facture', type: 'texte', obligatoire: true, exemple: 'FA-2510-1001', synonymes: Object.freeze(['Numéro de facture', 'No de facture', 'N° facture', 'Numéro facture', 'Référence facture']) }),
+      Object.freeze({ cle: 'client', nom: 'Client', type: 'texte', obligatoire: true, exemple: 'Tissages du Saïss', synonymes: Object.freeze(['Nom du client', 'Raison sociale']) }),
+      Object.freeze({ cle: 'date', nom: 'Date de facture', type: 'date', obligatoire: true, exemple: '13/10/2025', synonymes: Object.freeze(['Date facture', "Date d'émission", 'Date de la facture']) }),
+      Object.freeze({ cle: 'montant', nom: 'Montant TTC', type: 'nombre', obligatoire: true, exemple: '597 100', synonymes: Object.freeze(['Montant facturé', 'Total TTC', 'Montant']) }),
+      Object.freeze({ cle: 'encaisse', nom: 'Montant encaissé', type: 'nombre', obligatoire: true, exemple: '597 100', synonymes: Object.freeze(['Encaissé', 'Montant payé', 'Montant réglé']) }),
+      Object.freeze({ cle: 'statut', nom: 'Statut de paiement', type: 'texte', obligatoire: false, exemple: 'Payée', synonymes: Object.freeze(['Statut']) }),
+      Object.freeze({ cle: 'bu', nom: 'BU', type: 'texte', obligatoire: false, exemple: 'Filature & Tissage', synonymes: Object.freeze(['Business Unit']) }),
+      Object.freeze({ cle: 'conditions', nom: 'Conditions (j)', type: 'nombre', obligatoire: false, exemple: '60', synonymes: Object.freeze(['Conditions', 'Délai de paiement', 'Conditions de paiement']) }),
+      Object.freeze({ cle: 'ville', nom: 'Ville', type: 'texte', obligatoire: false, exemple: 'Fès', synonymes: Object.freeze([]) })
+    ])
+  }),
+  clients: Object.freeze({
+    onglets: Object.freeze(['Data', 'Clients', 'Référentiel', 'Référentiel clients']),
+    description: 'Référentiel : une ligne par client (bloc à droite des factures ou onglet séparé)',
+    colonnes: Object.freeze([
+      Object.freeze({ cle: 'code', nom: 'Code', type: 'texte', obligatoire: false, exemple: 'CL001', synonymes: Object.freeze(['Code client']) }),
+      Object.freeze({ cle: 'client', nom: 'Client', type: 'texte', obligatoire: true, exemple: 'Tissages du Saïss', synonymes: Object.freeze(['Nom du client', 'Raison sociale']) }),
+      Object.freeze({ cle: 'bu', nom: 'Business Unit', type: 'texte', obligatoire: true, exemple: 'Filature & Tissage', synonymes: Object.freeze(['BU']) }),
+      Object.freeze({ cle: 'ville', nom: 'Ville', type: 'texte', obligatoire: true, exemple: 'Fès', synonymes: Object.freeze([]) }),
+      Object.freeze({ cle: 'conditions', nom: 'Conditions (j)', type: 'nombre', obligatoire: true, exemple: '60', synonymes: Object.freeze(['Conditions', 'Délai de paiement', 'Conditions de paiement']) })
+    ])
+  }),
+  parametres: Object.freeze({
+    onglets: Object.freeze(['Accueil', 'Paramètres']),
+    libelles: Object.freeze([
+      Object.freeze({ cle: 'cloture', libelle: 'Date de clôture', type: 'date', obligatoire: true, exemple: '30/09/2026', synonymes: Object.freeze(['Date de cloture', 'Clôture']) })
+    ])
+  }),
+  benchmarks: Object.freeze({
+    onglets: Object.freeze(['Tableau de bord', 'Benchmarks', 'Paramètres']),
+    libelles: Object.freeze([
+      Object.freeze({ cle: 'dsoCible', libelle: 'DSO cible', type: 'nombre', exemple: '60' }),
+      Object.freeze({ cle: 'dsoRouge', libelle: "DSO : seuil d'alerte rouge", type: 'nombre', exemple: '90' }),
+      Object.freeze({ cle: 'trVert', libelle: 'Taux de recouvrement : seuil vert', type: 'nombre', exemple: '90 %' }),
+      Object.freeze({ cle: 'trRouge', libelle: 'Taux de recouvrement : seuil rouge', type: 'nombre', exemple: '80 %' }),
+      Object.freeze({ cle: 'addVert', libelle: 'Retard moyen (ADD) : seuil vert', type: 'nombre', exemple: '10' }),
+      Object.freeze({ cle: 'addRouge', libelle: 'Retard moyen (ADD) : seuil rouge', type: 'nombre', exemple: '20' }),
+      Object.freeze({ cle: 'p90Vert', libelle: 'Créances > 90 j : seuil vert', type: 'nombre', exemple: '5 %' }),
+      Object.freeze({ cle: 'p90Rouge', libelle: 'Créances > 90 j : seuil rouge', type: 'nombre', exemple: '15 %' }),
+      Object.freeze({ cle: 'impOrange', libelle: "Indice d'impact : seuil orange", type: 'nombre', exemple: '5' }),
+      Object.freeze({ cle: 'impRouge', libelle: "Indice d'impact : seuil rouge", type: 'nombre', exemple: '8' })
+    ])
+  })
+});
+
+/* Valeurs du modèle Excel (bloc 1 de l'onglet « Tableau de bord »), utilisées seulement si le bloc est absent. */
+const BENCHMARKS_DEFAUT = Object.freeze({ dsoCible: 60, dsoRouge: 90, trVert: 0.9, trRouge: 0.8, addVert: 10, addRouge: 20, p90Vert: 0.05, p90Rouge: 0.15, impOrange: 5, impRouge: 8 });
+
+const LIMITES = Object.freeze({ tailleMax: 10 * 1024 * 1024, lignesMax: 50000, extensions: Object.freeze(['.xlsx', '.xlsm', '.xls', '.csv']), longueurTexteMax: 200 });
+
+const REGLAGES_SYNC = Object.freeze({ direct: 2000, local: 3000, enLigne: 60000, stabilite: 700, essais: 3, delaiEssai: 333, fichierEnLigne: 'donnees.xlsx' });
+
+const TRANCHES = Object.freeze(['Non échue', '1-30 j', '31-60 j', '61-90 j', 'Plus de 90 j']);
+const LIBELLES_TRANCHES = Object.freeze({ 'Non échue': 'Non échu', '1-30 j': '1 à 30 j', '31-60 j': '31 à 60 j', '61-90 j': '61 à 90 j', 'Plus de 90 j': 'Plus de 90 j' });
+
+const COULEURS = Object.freeze({
+  accent: '#94AAFF', accentFort: '#C3D0FF', principale: '#000A2E', texte: '#FFFFFF',
+  vert: '#3DFFA8', orange: '#FFB23F', rouge: '#FF4F6E', bleu: '#5CC8FF', gris: '#9AA3C7',
+  bu: Object.freeze(['#6EE7FF', '#C79BFF', '#FF8BD1', '#FFE66E', '#7CFFCB'])
+});
+
+const STATUTS = Object.freeze({
+  vert: Object.freeze({ mot: 'Maîtrisé', icone: 'i-ok', couleur: COULEURS.vert }),
+  orange: Object.freeze({ mot: 'À surveiller', icone: 'i-alerte', couleur: COULEURS.orange }),
+  rouge: Object.freeze({ mot: 'Critique', icone: 'i-erreur', couleur: COULEURS.rouge }),
+  neutre: Object.freeze({ mot: 'Information', icone: 'i-info', couleur: COULEURS.accent })
+});
+
+/* Coordonnées géographiques des villes (constantes, pas des données du fichier) : [longitude, latitude, position de l'étiquette]. */
+const VILLES = Object.freeze([
+  ['Tanger', -5.834, 35.759, 'left'], ['Tanger Med', -5.505, 35.885, 'top'], ['Tétouan', -5.368, 35.589, 'right'],
+  ['Nador', -2.933, 35.168, 'right'], ['Oujda', -1.909, 34.681, 'bottom'], ['Fès', -5.008, 34.033, 'right'],
+  ['Meknès', -5.547, 33.895, 'left'], ['Azrou', -5.217, 33.433, 'right'], ['Kénitra', -6.580, 34.261, 'top'],
+  ['Salé', -6.798, 34.053, 'right'], ['Rabat', -6.850, 33.972, 'left'], ['Casablanca', -7.590, 33.573, 'left'],
+  ['Mohammedia', -7.383, 33.686, 'top'], ['El Jadida', -8.501, 33.232, 'left'], ['Settat', -7.616, 33.001, 'right'],
+  ['Béni Mellal', -6.350, 32.337, 'right'], ['Khouribga', -6.907, 32.881, 'right'], ['Safi', -9.237, 32.299, 'left'],
+  ['Marrakech', -7.981, 31.630, 'right'], ['Essaouira', -9.760, 31.509, 'left'], ['Ouarzazate', -6.894, 30.920, 'right'],
+  ['Errachidia', -4.424, 31.931, 'right'], ['Agadir', -9.598, 30.428, 'left'], ['Tiznit', -9.731, 29.698, 'left'],
+  ['Guelmim', -10.057, 28.987, 'left'], ['Tan-Tan', -11.098, 28.438, 'left'], ['Laâyoune', -13.203, 27.125, 'right'],
+  ['Smara', -11.661, 26.739, 'right'], ['Boujdour', -14.485, 26.126, 'right'], ['Dakhla', -15.958, 23.685, 'right'],
+  ['Lagouira', -17.092, 20.844, 'right'], ['Al Hoceïma', -3.937, 35.247, 'top'], ['Larache', -6.156, 35.193, 'left'],
+  ['Taza', -4.011, 34.214, 'right'], ['Ifrane', -5.110, 33.533, 'right'], ['Berrechid', -7.587, 33.265, 'right']
+]);
+/* Repères affichés en permanence pour montrer le pays en entier, de Tanger à Lagouira. */
+const REPERES_CARTE = Object.freeze(['Laâyoune', 'Lagouira']);
+
+/* Contours du Maroc complet (Natural Earth 1:50m, Maroc et Sahara fusionnés, sans frontière interne). */
+const MAROC_GEOJSON = {"type":"FeatureCollection","features":[{"type":"Feature","properties":{"name":"Maroc"},"geometry":{"type":"MultiPolygon","coordinates":[[[[-8.678,28.689],[-8.682,25.996],[-12.016,25.995],[-12.016,23.576],[-12.023,23.468],[-12.373,23.318],[-12.559,23.291],[-12.62,23.271],[-13.031,23.0],[-13.121,22.884],[-13.153,22.821],[-13.167,22.753],[-13.156,22.689],[-13.107,22.561],[-13.094,22.496],[-13.016,21.334],[-16.965,21.329],[-17.064,20.899],[-17.048,20.806],[-17.099,20.857],[-16.931,21.9],[-16.793,22.16],[-16.684,22.274],[-16.514,22.333],[-16.359,22.595],[-16.304,22.835],[-16.202,22.945],[-16.17,23.032],[-16.21,23.098],[-16.114,23.228],[-15.997,23.425],[-15.943,23.553],[-15.806,23.75],[-15.789,23.793],[-15.802,23.842],[-15.855,23.8],[-15.913,23.728],[-15.981,23.67],[-15.899,23.844],[-15.778,23.953],[-15.586,24.073],[-15.189,24.479],[-15.039,24.549],[-14.904,24.72],[-14.856,24.872],[-14.843,25.22],[-14.795,25.404],[-14.707,25.548],[-14.602,25.809],[-14.523,25.925],[-14.471,26.163],[-14.414,26.254],[-14.312,26.297],[-14.168,26.415],[-13.952,26.489],[-13.696,26.643],[-13.576,26.735],[-13.496,26.873],[-13.41,27.147],[-13.256,27.435],[-13.176,27.656],[-13.041,27.77],[-12.949,27.914],[-12.794,27.978],[-12.469,28.009],[-11.986,28.129],[-11.553,28.31],[-11.43,28.382],[-11.299,28.526],[-11.081,28.714],[-10.674,28.939],[-10.486,29.065],[-10.201,29.38],[-10.01,29.641],[-9.853,29.809],[-9.743,29.958],[-9.667,30.109],[-9.624,30.353],[-9.653,30.448],[-9.773,30.603],[-9.854,30.645],[-9.875,30.718],[-9.832,30.847],[-9.833,31.07],[-9.809,31.425],[-9.675,31.711],[-9.347,32.086],[-9.287,32.241],[-9.249,32.486],[-9.246,32.572],[-8.836,32.92],[-8.596,33.187],[-8.513,33.252],[-8.301,33.374],[-7.562,33.64],[-7.145,33.83],[-6.901,33.969],[-6.756,34.133],[-6.353,34.776],[-5.958,35.681],[-5.925,35.786],[-5.623,35.829],[-5.522,35.862],[-5.397,35.93],[-5.278,35.903],[-5.338,35.857],[-5.338,35.745],[-5.253,35.615],[-5.105,35.468],[-4.837,35.281],[-4.628,35.206],[-4.33,35.161],[-3.982,35.243],[-3.788,35.245],[-3.693,35.28],[-3.591,35.228],[-3.395,35.212],[-3.206,35.239],[-3.063,35.317],[-2.972,35.407],[-2.954,35.315],[-2.926,35.287],[-2.84,35.128],[-2.731,35.135],[-2.637,35.113],[-2.424,35.123],[-2.22,35.104],[-2.191,35.03],[-2.132,34.971],[-1.796,34.752],[-1.792,34.723],[-1.85,34.607],[-1.817,34.557],[-1.739,34.496],[-1.733,34.467],[-1.792,34.368],[-1.707,34.176],[-1.693,33.99],[-1.715,33.858],[-1.714,33.782],[-1.703,33.717],[-1.631,33.567],[-1.679,33.319],[-1.625,33.183],[-1.551,33.074],[-1.51,32.878],[-1.45,32.785],[-1.352,32.703],[-1.188,32.608],[-1.111,32.552],[-1.066,32.468],[-1.24,32.338],[-1.262,32.271],[-1.226,32.165],[-1.226,32.107],[-1.275,32.089],[-2.448,32.13],[-2.523,32.126],[-2.887,32.069],[-2.931,32.043],[-2.988,31.874],[-3.017,31.834],[-3.44,31.705],[-3.605,31.687],[-3.7,31.7],[-3.768,31.69],[-3.827,31.662],[-3.847,31.62],[-3.85,31.566],[-3.837,31.512],[-3.796,31.437],[-3.789,31.362],[-3.815,31.309],[-3.833,31.198],[-3.812,31.167],[-3.771,31.162],[-3.673,31.111],[-3.625,31.066],[-3.627,31.001],[-3.667,30.964],[-3.702,30.944],[-3.985,30.914],[-4.323,30.699],[-4.529,30.626],[-4.779,30.552],[-4.968,30.465],[-5.18,30.166],[-5.294,30.059],[-5.449,29.957],[-5.775,29.869],[-6.004,29.831],[-6.215,29.811],[-6.358,29.808],[-6.48,29.82],[-6.501,29.809],[-6.508,29.784],[-6.521,29.66],[-6.566,29.604],[-6.598,29.579],[-6.635,29.569],[-6.856,29.602],[-7.095,29.625],[-7.142,29.62],[-7.235,29.575],[-7.35,29.495],[-7.428,29.425],[-7.486,29.392],[-7.625,29.375],[-7.685,29.35],[-7.999,29.132],[-8.265,28.981],[-8.558,28.768],[-8.66,28.719],[-8.678,28.689]]]]}}]};
+
+/* ==========================================================================
+   2. SÉCURITÉ
+   ========================================================================== */
+
+/* Noms de colonnes ignorés (protection contre la pollution d'objets). */
+const NOMS_INTERDITS = new Set(['__proto__', 'constructor', 'prototype']);
+function estNomInterdit(nom) { return NOMS_INTERDITS.has(String(nom).trim().toLowerCase()); }
+
+/* Erreur destinée à l'utilisateur : message clair en français, sans détail technique. */
+class ErreurUtilisateur extends Error {
+  constructor(message, { onglet = '', colonne = '', reconnexion = false } = {}) {
+    super(message);
+    this.name = 'ErreurUtilisateur';
+    this.onglet = onglet;
+    this.colonne = colonne;
+    this.reconnexion = reconnexion;
+  }
+}
+
+/* Protection des exports : une cellule texte qui commence par =, +, -, −, @, tabulation ou retour à la ligne est précédée d'une apostrophe. */
+function neutraliserPourExport(valeur) {
+  if (typeof valeur !== 'string') return valeur;
+  return /^[=+\-−@\t\r\n]/.test(valeur) ? "'" + valeur : valeur;
+}
+
+function extensionDe(nom) {
+  const m = /\.[^.\\/]+$/.exec(String(nom || '').toLowerCase());
+  return m ? m[0] : '';
+}
+
+/* Contrôle du nom et de la taille avant toute lecture. */
+function controlerFichier(nom, taille) {
+  const ext = extensionDe(nom);
+  if (!LIMITES.extensions.includes(ext)) {
+    throw new ErreurUtilisateur('Format refusé : seuls les fichiers .xlsx, .xlsm, .xls et .csv sont acceptés.');
+  }
+  if (typeof taille === 'number' && taille > LIMITES.tailleMax) {
+    throw new ErreurUtilisateur('Fichier refusé : il dépasse la taille maximale de 10 Mo.');
+  }
+  return ext;
+}
+
+/* Contrôle de la signature binaire : un faux Excel est refusé proprement. */
+function controlerSignature(octets, ext) {
+  const o = new Uint8Array(octets, 0, Math.min(octets.byteLength, 1024));
+  const estZip = o.length >= 4 && o[0] === 0x50 && o[1] === 0x4B && o[2] === 0x03 && o[3] === 0x04;
+  const estOle = o.length >= 8 && o[0] === 0xD0 && o[1] === 0xCF && o[2] === 0x11 && o[3] === 0xE0 && o[4] === 0xA1 && o[5] === 0xB1 && o[6] === 0x1A && o[7] === 0xE1;
+  if (ext === '.xlsx' || ext === '.xlsm') {
+    if (!estZip && !estOle) throw new ErreurUtilisateur("Ce fichier n'est pas un vrai classeur Excel : il porte l'extension " + ext + ' mais son contenu ne correspond pas.');
+  } else if (ext === '.xls') {
+    if (!estOle && !estZip) throw new ErreurUtilisateur("Ce fichier n'est pas un vrai classeur Excel .xls.");
+  } else if (ext === '.csv') {
+    if (estZip || estOle || o.includes(0)) throw new ErreurUtilisateur("Ce fichier .csv n'est pas un fichier texte valide.");
+  }
+}
+
+/* Anti-intégration : si la page est ouverte dans le cadre d'un autre site, son contenu reste masqué. */
+function verifierCadre() {
+  let estIsolee = false;
+  try { estIsolee = window.self === window.top; } catch (e) { estIsolee = false; }
+  if (estIsolee) {
+    const verrou = document.getElementById('anti-iframe');
+    if (verrou) verrou.remove();
+  }
+  return estIsolee;
+}
+
+/* Stockage local limité à la préférence de synchronisation. */
+const preferences = {
+  lireSync() {
+    try { return localStorage.getItem('atlas.synchronisation') !== 'non'; } catch (e) { return true; }
+  },
+  ecrireSync(actif) {
+    try { localStorage.setItem('atlas.synchronisation', actif ? 'oui' : 'non'); } catch (e) { /* stockage indisponible : préférence non mémorisée */ }
+  },
+  effacer() {
+    try { localStorage.removeItem('atlas.synchronisation'); } catch (e) { /* rien à effacer */ }
+  }
+};
+
+/* IndexedDB : seule la poignée du fichier connecté est gardée, jamais son contenu. */
+const coffre = {
+  ouvrir() {
+    return new Promise((resoudre, rejeter) => {
+      if (!('indexedDB' in window)) { rejeter(new Error('indisponible')); return; }
+      const requete = indexedDB.open('atlas-distribution', 1);
+      requete.onupgradeneeded = () => { requete.result.createObjectStore('poignees'); };
+      requete.onsuccess = () => resoudre(requete.result);
+      requete.onerror = () => rejeter(requete.error);
+    });
+  },
+  async lire(cle) {
+    try {
+      const db = await coffre.ouvrir();
+      return await new Promise((resoudre) => {
+        const t = db.transaction('poignees', 'readonly').objectStore('poignees').get(cle);
+        t.onsuccess = () => { resoudre(t.result || null); db.close(); };
+        t.onerror = () => { resoudre(null); db.close(); };
+      });
+    } catch (e) { return null; }
+  },
+  async ecrire(cle, valeur) {
+    try {
+      const db = await coffre.ouvrir();
+      await new Promise((resoudre) => {
+        const t = db.transaction('poignees', 'readwrite');
+        t.objectStore('poignees').put(valeur, cle);
+        t.oncomplete = () => { resoudre(); db.close(); };
+        t.onerror = () => { resoudre(); db.close(); };
+      });
+      return true;
+    } catch (e) { return false; }
+  },
+  async effacer() {
+    try {
+      const db = await coffre.ouvrir();
+      await new Promise((resoudre) => {
+        const t = db.transaction('poignees', 'readwrite');
+        t.objectStore('poignees').clear();
+        t.oncomplete = () => { resoudre(); db.close(); };
+        t.onerror = () => { resoudre(); db.close(); };
+      });
+    } catch (e) { /* rien à effacer */ }
+  }
+};
+
+/* ==========================================================================
+   3. LECTURE DES DONNÉES
+   ========================================================================== */
+
+const JOUR_MS = 86400000;
+
+/* Normalisation des noms : espaces, majuscules et accents tolérés. */
+function normaliser(texte) {
+  return String(texte === null || texte === undefined ? '' : texte)
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[°º]/g, 'o')
+    .replace(/[^a-z0-9%]+/g, ' ')
+    .trim();
+}
+
+/* Lignes « Total », « Totaux », « Sous-total » : ignorées. */
+function estLigneTotal(v) { return typeof v === 'string' && /^(sous )?tota(l|ux)( |$)/.test(normaliser(v)); }
+
+function lireTexte(v) {
+  if (v === null || v === undefined) return '';
+  if (typeof v === 'number') return Number.isFinite(v) ? String(v) : '';
+  if (typeof v === 'boolean') return v ? 'VRAI' : 'FAUX';
+  return String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, LIMITES.longueurTexteMax);
+}
+
+/* Nombres : 1 234,56 · 1,234.56 · (1 234) en négatif · 12 % · symboles monétaires. */
+function lireNombre(v) {
+  if (v === null || v === undefined || v === '') return null;
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  if (typeof v === 'boolean') return null;
+  let s = String(v).trim();
+  if (!s || /^#/.test(s)) return null;
+  let negatif = false;
+  if (/^\(.*\)$/.test(s)) { negatif = true; s = s.slice(1, -1); }
+  let pourcent = false;
+  if (/%\s*$/.test(s)) { pourcent = true; s = s.replace(/%\s*$/, ''); }
+  s = s.replace(/[\s  ']/g, '').replace(/(MAD|DHS?|EUR|€|\$)/gi, '');
+  if (/^[-−]/.test(s)) { negatif = !negatif; s = s.slice(1); }
+  if (/[-−]$/.test(s)) { negatif = !negatif; s = s.slice(0, -1); }
+  const virgule = s.lastIndexOf(',');
+  const point = s.lastIndexOf('.');
+  if (virgule > -1 && point > -1) {
+    s = virgule > point ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  } else if (virgule > -1) {
+    const morceaux = s.split(',');
+    s = morceaux.length > 2 ? morceaux.join('') : s.replace(',', '.');
+  } else if (point > -1) {
+    const morceaux = s.split('.');
+    if (morceaux.length > 2) s = morceaux.join('');
+  }
+  if (!/^\d*\.?\d+$/.test(s)) return null;
+  let n = parseFloat(s);
+  if (pourcent) n /= 100;
+  if (negatif) n = -n;
+  return Number.isFinite(n) ? n : null;
+}
+
+/* Dates : nombre de série Excel, jj/mm/aaaa ou aaaa-mm-jj. Résultat : numéro de jour UTC (entier). */
+function jourDepuisYMD(a, m, j) {
+  const t = Date.UTC(a, m - 1, j);
+  const d = new Date(t);
+  if (d.getUTCFullYear() !== a || d.getUTCMonth() !== m - 1 || d.getUTCDate() !== j) return null;
+  return Math.round(t / JOUR_MS);
+}
+function lireDate(v, date1904) {
+  if (v === null || v === undefined || v === '') return null;
+  if (typeof v === 'number') {
+    if (!Number.isFinite(v) || v < 1 || v > 2958465) return null;
+    return Math.floor(v) - 25569 + (date1904 ? 1462 : 0);
+  }
+  if (v instanceof Date) {
+    if (isNaN(v.getTime())) return null;
+    return jourDepuisYMD(v.getFullYear(), v.getMonth() + 1, v.getDate());
+  }
+  const s = String(v).trim();
+  let m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})(?:\s.*)?$/.exec(s);
+  if (m) {
+    let a = parseInt(m[3], 10);
+    if (a < 100) a += 2000;
+    return jourDepuisYMD(a, parseInt(m[2], 10), parseInt(m[1], 10));
+  }
+  m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s].*)?$/.exec(s);
+  if (m) return jourDepuisYMD(parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10));
+  return null;
+}
+
+function decoderTexte(octets) {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(octets).replace(/^﻿/, '');
+  } catch (e) {
+    return new TextDecoder('windows-1252').decode(octets);
+  }
+}
+
+function detecterSeparateur(texte) {
+  const premiere = texte.split(/\r?\n/).find((l) => l.trim().length > 0) || '';
+  let pv = 0; let v = 0; let guillemets = false;
+  for (const c of premiere) {
+    if (c === '"') guillemets = !guillemets;
+    else if (!guillemets && c === ';') pv++;
+    else if (!guillemets && c === ',') v++;
+  }
+  return pv >= v ? ';' : ',';
+}
+
+/* Lecture du classeur : valeurs seulement, aucune formule ni macro exécutée. */
+function lireClasseur(octets, nomFichier) {
+  const ext = controlerFichier(nomFichier, octets.byteLength);
+  controlerSignature(octets, ext);
+  const options = { dense: true, cellFormula: true, cellHTML: false, cellText: false, cellStyles: false, cellDates: false, bookVBA: false, sheetRows: LIMITES.lignesMax + 11 };
+  let classeur;
+  try {
+    if (ext === '.csv') {
+      const texte = decoderTexte(new Uint8Array(octets));
+      classeur = XLSX.read(texte, Object.assign({ type: 'string', FS: detecterSeparateur(texte), raw: true }, options));
+    } else {
+      classeur = XLSX.read(new Uint8Array(octets), Object.assign({ type: 'array' }, options));
+    }
+  } catch (e) {
+    const texte = String((e && e.message) || '').toLowerCase();
+    if (texte.includes('password') || texte.includes('encrypt')) throw new ErreurUtilisateur('Fichier protégé par mot de passe : enregistrez-le sans mot de passe puis réessayez.');
+    throw new ErreurUtilisateur("Fichier illisible : il est peut-être en cours d'enregistrement ou endommagé.");
+  }
+  if (!classeur || !Array.isArray(classeur.SheetNames) || classeur.SheetNames.length === 0) {
+    throw new ErreurUtilisateur('Le fichier ne contient aucun onglet lisible.');
+  }
+  for (const nom of classeur.SheetNames) {
+    const ws = classeur.Sheets[nom];
+    const plage = ws && (ws['!fullref'] || ws['!ref']);
+    if (plage) {
+      const r = XLSX.utils.decode_range(plage);
+      if (r.e.r - r.s.r + 1 > LIMITES.lignesMax + 10) {
+        throw new ErreurUtilisateur('Fichier refusé : l\'onglet « ' + lireTexte(nom) + ' » dépasse 50 000 lignes.');
+      }
+    }
+  }
+  return classeur;
+}
+
+/* Transforme un onglet en matrice de valeurs (les cellules en erreur deviennent vides et sont comptées). */
+function feuilleEnMatrice(ws) {
+  const resultat = { lignes: [], erreurs: 0, formulesSansValeur: 0, debutLigne: 0, debutColonne: 0 };
+  if (!ws || !ws['!ref']) return resultat;
+  const plage = XLSX.utils.decode_range(ws['!ref']);
+  const donnees = ws['!data'];
+  resultat.debutLigne = 0;
+  resultat.debutColonne = 0;
+  const finColonne = Math.min(plage.e.c, 255);
+  for (let R = 0; R <= plage.e.r; R++) {
+    const source = donnees ? donnees[R] : null;
+    const ligne = new Array(finColonne + 1).fill(null);
+    if (source) {
+      for (let C = 0; C <= finColonne; C++) {
+        const cellule = source[C];
+        if (!cellule) continue;
+        if (cellule.t === 'e') { resultat.erreurs++; continue; }
+        if (cellule.f !== undefined && (cellule.v === undefined || cellule.v === null)) { resultat.formulesSansValeur++; continue; }
+        if (cellule.t === 'z' || cellule.v === undefined) continue;
+        if (cellule.t === 's' && /^#(N\/A|DIV\/0!|VALUE!|REF!|NAME\?|NUM!|NULL!)$/.test(String(cellule.v).trim())) { resultat.erreurs++; continue; }
+        ligne[C] = cellule.v;
+      }
+    }
+    resultat.lignes.push(ligne);
+  }
+  return resultat;
+}
+
+function trouverOnglet(classeur, nomsPossibles) {
+  const cibles = nomsPossibles.map(normaliser);
+  for (const cible of cibles) {
+    const nom = classeur.SheetNames.find((n) => normaliser(n) === cible);
+    if (nom) return nom;
+  }
+  return null;
+}
+
+function correspondColonne(valeurNormalisee, colonne) {
+  if (!valeurNormalisee) return false;
+  if (valeurNormalisee === normaliser(colonne.nom)) return true;
+  return colonne.synonymes.some((s) => normaliser(s) === valeurNormalisee);
+}
+
+/* Cherche la ligne d'en-têtes dans les 10 premières lignes. */
+function chercherEntetes(matrice, colonnes, colonnesAutorisees) {
+  let meilleur = null;
+  const limite = Math.min(matrice.lignes.length, 10);
+  for (let r = 0; r < limite; r++) {
+    const ligne = matrice.lignes[r];
+    const index = new Map();
+    const ignorees = [];
+    for (let c = 0; c < ligne.length; c++) {
+      if (typeof ligne[c] === 'string' && estNomInterdit(ligne[c])) ignorees.push(c);
+    }
+    for (const colonne of colonnes) {
+      for (let c = 0; c < ligne.length; c++) {
+        if (colonnesAutorisees && !colonnesAutorisees(c)) continue;
+        const v = ligne[c];
+        if (typeof v !== 'string' || estNomInterdit(v)) continue;
+        if (correspondColonne(normaliser(v), colonne)) { index.set(colonne.cle, c); break; }
+      }
+    }
+    const manquantes = colonnes.filter((c) => c.obligatoire && !index.has(c.cle));
+    const score = index.size * 2 - manquantes.length * 10;
+    if (!meilleur || score > meilleur.score) meilleur = { ligne: r, index, manquantes, score, ignorees };
+    if (manquantes.length === 0) return meilleur;
+  }
+  return meilleur;
+}
+
+/* Repère le bloc du référentiel clients : colonnes contiguës (séparées par une colonne vide) contenant « Code », « Ville » ou « Business Unit », sans colonne propre aux factures. */
+function chercherBlocReferentiel(matrice) {
+  const ref = FORMAT_ATTENDU.clients.colonnes;
+  const ancres = [normaliser('Code'), normaliser('Ville'), normaliser('Business Unit')]
+    .concat(ref.find((c) => c.cle === 'code').synonymes.map(normaliser));
+  const colsFactures = FORMAT_ATTENDU.factures.colonnes.filter((c) => ['numero', 'montant', 'date', 'encaisse'].includes(c.cle));
+  const limite = Math.min(matrice.lignes.length, 10);
+  for (let r = 0; r < limite; r++) {
+    const ligne = matrice.lignes[r];
+    let debut = -1;
+    for (let c = 0; c <= ligne.length; c++) {
+      const v = ligne[c];
+      const separateur = c === ligne.length || typeof v !== 'string' || !v.trim() || estNomInterdit(v);
+      if (!separateur && debut < 0) debut = c;
+      if (separateur && debut >= 0) {
+        const bloc = ligne.slice(debut, c).map((x) => normaliser(x));
+        const aAncre = bloc.some((x) => ancres.includes(x));
+        const aFactures = bloc.some((x) => colsFactures.some((col) => correspondColonne(x, col)));
+        if (aAncre && !aFactures) return { ligne: r, debut, fin: c - 1 };
+        debut = -1;
+      }
+    }
+  }
+  return null;
+}
+
+function messageColonneManquante(colonne, onglet) {
+  return 'Colonne « ' + colonne.nom + ' » introuvable dans l\'onglet « ' + onglet + ' ». Vérifiez son nom (synonymes acceptés : ' + (colonne.synonymes.length ? colonne.synonymes.join(', ') : 'aucun') + ').';
+}
+
+/* Lecture du référentiel clients. */
+function lireReferentiel(classeur, avertissements) {
+  const candidats = [];
+  const nomData = trouverOnglet(classeur, FORMAT_ATTENDU.factures.onglets);
+  if (nomData) candidats.push(nomData);
+  for (const n of FORMAT_ATTENDU.clients.onglets) {
+    const trouve = trouverOnglet(classeur, [n]);
+    if (trouve && !candidats.includes(trouve)) candidats.push(trouve);
+  }
+  for (const onglet of candidats) {
+    const matrice = feuilleEnMatrice(classeur.Sheets[onglet]);
+    const estOngletDedie = onglet !== nomData;
+    const bloc = chercherBlocReferentiel(matrice);
+    if (!bloc && !estOngletDedie) continue;
+    const autorisees = bloc ? (c) => c >= bloc.debut && c <= bloc.fin : null;
+    const entetes = chercherEntetes(matrice, FORMAT_ATTENDU.clients.colonnes, autorisees);
+    if (!entetes) continue;
+    if (entetes.manquantes.length > 0) {
+      if (bloc) throw new ErreurUtilisateur(messageColonneManquante(entetes.manquantes[0], onglet), { onglet, colonne: entetes.manquantes[0].nom });
+      continue;
+    }
+    const idx = entetes.index;
+    const referentiel = new Map();
+    let erreurs = 0;
+    for (let r = entetes.ligne + 1; r < matrice.lignes.length; r++) {
+      const ligne = matrice.lignes[r];
+      const nom = lireTexte(ligne[idx.get('client')]);
+      if (!nom || estLigneTotal(nom)) continue;
+      const conditions = lireNombre(ligne[idx.get('conditions')]);
+      if (conditions === null) erreurs++;
+      const fiche = Object.create(null);
+      fiche.code = idx.has('code') ? lireTexte(ligne[idx.get('code')]) : '';
+      fiche.nom = nom;
+      fiche.bu = lireTexte(ligne[idx.get('bu')]) || 'BU non renseignée';
+      fiche.ville = lireTexte(ligne[idx.get('ville')]);
+      fiche.conditions = conditions === null ? 0 : Math.round(conditions);
+      referentiel.set(normaliser(nom), fiche);
+    }
+    if (erreurs > 0) avertissements.push(erreurs + ' client(s) sans conditions de paiement lisibles dans « ' + onglet + ' » : 0 jour retenu.');
+    if (matrice.erreurs > 0) avertissements.push(matrice.erreurs + ' cellule(s) en erreur (#N/A, #DIV/0!…) dans « ' + onglet + ' » traitée(s) comme vides.');
+    return { referentiel, onglet };
+  }
+  return { referentiel: new Map(), onglet: '' };
+}
+
+/* Lecture de la date de clôture (libellé « Date de clôture » puis valeur à droite). */
+function lireLibelles(classeur, ongletsPossibles, libelles, date1904) {
+  const valeurs = Object.create(null);
+  for (const nomOnglet of ongletsPossibles) {
+    const onglet = trouverOnglet(classeur, [nomOnglet]);
+    if (!onglet) continue;
+    const matrice = feuilleEnMatrice(classeur.Sheets[onglet]);
+    const limite = Math.min(matrice.lignes.length, 60);
+    for (const def of libelles) {
+      if (def.cle in valeurs) continue;
+      const cibles = [def.libelle].concat(def.synonymes || []).map(normaliser);
+      for (let r = 0; r < limite && !(def.cle in valeurs); r++) {
+        const ligne = matrice.lignes[r];
+        for (let c = 0; c < ligne.length; c++) {
+          if (typeof ligne[c] !== 'string') continue;
+          const n = normaliser(ligne[c]);
+          if (!cibles.some((cible) => n === cible || n.startsWith(cible + ' '))) continue;
+          for (let k = c + 1; k < ligne.length; k++) {
+            if (ligne[k] === null || ligne[k] === '') continue;
+            const v = def.type === 'date' ? lireDate(ligne[k], date1904) : lireNombre(ligne[k]);
+            if (v !== null) { valeurs[def.cle] = v; }
+            break;
+          }
+          break;
+        }
+      }
+    }
+  }
+  return valeurs;
+}
+
+/* Lecture des factures et construction du modèle validé. */
+function construireModele(classeur) {
+  const avertissements = [];
+  const date1904 = !!(classeur.Workbook && classeur.Workbook.WBProps && classeur.Workbook.WBProps.date1904);
+
+  /* Référentiel clients */
+  const { referentiel } = lireReferentiel(classeur, avertissements);
+
+  /* Onglet des factures */
+  let ongletFactures = trouverOnglet(classeur, FORMAT_ATTENDU.factures.onglets);
+  const colonnesFactures = FORMAT_ATTENDU.factures.colonnes;
+  let matrice = null;
+  let entetes = null;
+  const examiner = (onglet) => {
+    const m = feuilleEnMatrice(classeur.Sheets[onglet]);
+    const bloc = chercherBlocReferentiel(m);
+    const autorisees = bloc ? (c) => c < bloc.debut || c > bloc.fin : null;
+    return { m, e: chercherEntetes(m, colonnesFactures, autorisees) };
+  };
+  if (ongletFactures) {
+    const r = examiner(ongletFactures);
+    matrice = r.m; entetes = r.e;
+  } else {
+    for (const onglet of classeur.SheetNames) {
+      const r = examiner(onglet);
+      if (r.e && r.e.manquantes.length === 0) { ongletFactures = onglet; matrice = r.m; entetes = r.e; break; }
+    }
+    if (!ongletFactures) throw new ErreurUtilisateur('Onglet « Data » introuvable : aucun onglet ne contient le tableau des factures.', { onglet: 'Data' });
+  }
+  if (!entetes || entetes.manquantes.length > 0) {
+    const manquante = entetes && entetes.manquantes.length ? entetes.manquantes[0] : colonnesFactures[0];
+    throw new ErreurUtilisateur(messageColonneManquante(manquante, ongletFactures), { onglet: ongletFactures, colonne: manquante.nom });
+  }
+  if (entetes.ignorees.length > 0) avertissements.push(entetes.ignorees.length + ' colonne(s) au nom réservé (__proto__, constructor, prototype) ignorée(s).');
+
+  const idx = entetes.index;
+  const valeur = (ligne, cle) => (idx.has(cle) ? ligne[idx.get(cle)] : null);
+  const colonnesUtiles = Array.from(idx.values());
+
+  /* Date de clôture */
+  const parametres = lireLibelles(classeur, FORMAT_ATTENDU.parametres.onglets, FORMAT_ATTENDU.parametres.libelles, date1904);
+  const benchmarksLus = lireLibelles(classeur, FORMAT_ATTENDU.benchmarks.onglets, FORMAT_ATTENDU.benchmarks.libelles, date1904);
+
+  const factures = [];
+  let incompletes = 0;
+  let clientsInconnus = 0;
+  for (let r = entetes.ligne + 1; r < matrice.lignes.length; r++) {
+    const ligne = matrice.lignes[r];
+    if (colonnesUtiles.every((c) => ligne[c] === null || ligne[c] === '')) continue;
+    if (colonnesUtiles.some((c) => estLigneTotal(ligne[c]))) continue;
+    const client = lireTexte(valeur(ligne, 'client'));
+    const date = lireDate(valeur(ligne, 'date'), date1904);
+    const montant = lireNombre(valeur(ligne, 'montant'));
+    const encaisseLu = lireNombre(valeur(ligne, 'encaisse'));
+    if (!client || date === null || montant === null) { incompletes++; continue; }
+    const fiche = referentiel.get(normaliser(client)) || null;
+    const facture = Object.create(null);
+    facture.ligneExcel = r + 1;
+    facture.numero = lireTexte(valeur(ligne, 'numero'));
+    facture.client = fiche ? fiche.nom : client;
+    facture.date = date;
+    facture.montant = montant;
+    facture.encaisse = encaisseLu === null ? 0 : encaisseLu;
+    facture.statut = lireTexte(valeur(ligne, 'statut'));
+    if (fiche) {
+      facture.bu = fiche.bu; facture.ville = fiche.ville; facture.conditions = fiche.conditions;
+    } else {
+      const buLigne = lireTexte(valeur(ligne, 'bu'));
+      const condLigne = lireNombre(valeur(ligne, 'conditions'));
+      facture.bu = buLigne && normaliser(buLigne) !== 'client inconnu' ? buLigne : 'Client inconnu';
+      facture.ville = lireTexte(valeur(ligne, 'ville'));
+      facture.conditions = condLigne === null ? 0 : Math.round(condLigne);
+      clientsInconnus++;
+    }
+    factures.push(facture);
+  }
+  if (factures.length === 0) {
+    throw new ErreurUtilisateur('Aucune facture lisible dans l\'onglet « ' + ongletFactures + ' » : vérifiez les colonnes « Date de facture » et « Montant TTC ».', { onglet: ongletFactures, colonne: 'Montant TTC' });
+  }
+  if (incompletes > 0) avertissements.push(incompletes + ' ligne(s) incomplète(s) (client, date ou montant manquant) ignorée(s) dans « ' + ongletFactures + ' ».');
+  if (clientsInconnus > 0) avertissements.push(clientsInconnus + ' facture(s) dont le client est absent du référentiel : BU lue sur la ligne ou « Client inconnu ».');
+  if (matrice.erreurs > 0 && !avertissements.some((a) => a.includes('cellule(s) en erreur'))) avertissements.push(matrice.erreurs + ' cellule(s) en erreur (#N/A, #DIV/0!…) dans « ' + ongletFactures + ' » traitée(s) comme vides.');
+  if (matrice.formulesSansValeur > 0) avertissements.push('Ouvrez le fichier dans Excel et enregistrez-le pour calculer les formules.');
+
+  /* Date de clôture : obligatoire, sinon hypothèse documentée. */
+  let cloture = parametres.cloture;
+  if (cloture === undefined || cloture === null) {
+    const derniere = factures.reduce((max, f) => Math.max(max, f.date), -Infinity);
+    const d = new Date(derniere * JOUR_MS);
+    cloture = Math.round(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 2, 0) / JOUR_MS);
+    avertissements.push('Date de clôture absente de l\'onglet « Accueil » : ' + format.date(cloture) + ' retenue (fin du mois suivant la dernière facture).');
+  }
+
+  /* Benchmarks : lus dans le fichier, sinon valeurs du modèle. */
+  const benchmarks = Object.create(null);
+  let manquants = 0;
+  for (const cle of Object.keys(BENCHMARKS_DEFAUT)) {
+    if (typeof benchmarksLus[cle] === 'number') benchmarks[cle] = benchmarksLus[cle];
+    else { benchmarks[cle] = BENCHMARKS_DEFAUT[cle]; manquants++; }
+  }
+  for (const cle of ['trVert', 'trRouge', 'p90Vert', 'p90Rouge']) {
+    if (benchmarks[cle] > 1) benchmarks[cle] = benchmarks[cle] / 100;
+  }
+  if (manquants > 0) avertissements.push(manquants + ' seuil(s) absent(s) du bloc « Benchmarks » : valeurs par défaut du modèle utilisées.');
+
+  /* Calculs ligne à ligne (même logique que les formules du fichier) */
+  const debut = debutPeriode(cloture);
+  const nbJours = cloture - debut + 1;
+  for (const f of factures) {
+    f.echeance = calculerEcheance(f.date, f.conditions);
+    f.solde = calculerSolde(f.montant, f.encaisse);
+    f.etat = calculerEtat(f.solde, f.echeance, cloture);
+    f.retard = calculerRetard(f.etat, f.echeance, cloture);
+    f.tranche = calculerTranche(f.solde, f.retard);
+  }
+
+  /* Piste d'audit : doublons et cohérence */
+  const occurrences = new Map();
+  for (const f of factures) if (f.numero) occurrences.set(f.numero, (occurrences.get(f.numero) || 0) + 1);
+  const doublons = factures.filter((f) => f.numero && occurrences.get(f.numero) > 1).length;
+  const anomalies = factures.filter(estAnomalie).length;
+
+  /* Ordre des BU : celui du référentiel, puis celui des factures */
+  const bus = [];
+  for (const fiche of referentiel.values()) if (!bus.includes(fiche.bu)) bus.push(fiche.bu);
+  for (const f of factures) if (!bus.includes(f.bu)) bus.push(f.bu);
+  const busActives = bus.filter((b) => factures.some((f) => f.bu === b));
+
+  return {
+    modele: Object.freeze({ cloture, debut, nbJours, benchmarks: Object.freeze(benchmarks), referentiel, factures, bus: busActives, audit: Object.freeze({ doublons, anomalies }), ongletFactures }),
+    avertissements
+  };
+}
+
+/* Représentation canonique des données lues, pour l'empreinte SHA-256. */
+function canoniser(m) {
+  return JSON.stringify({
+    c: m.cloture,
+    b: Object.keys(m.benchmarks).sort().map((k) => [k, m.benchmarks[k]]),
+    r: Array.from(m.referentiel.values()).map((x) => [x.code, x.nom, x.bu, x.ville, x.conditions]),
+    f: m.factures.map((x) => [x.numero, x.client, x.date, x.montant, x.encaisse, x.statut, x.bu, x.conditions])
+  });
+}
+
+async function empreinteSha256(donnees) {
+  const octets = typeof donnees === 'string' ? new TextEncoder().encode(donnees) : new Uint8Array(donnees);
+  if (window.crypto && window.crypto.subtle) {
+    const h = await window.crypto.subtle.digest('SHA-256', octets);
+    return Array.from(new Uint8Array(h)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  /* Repli si Web Crypto est indisponible : empreinte FNV-1a 32 bits. */
+  let h = 0x811c9dc5;
+  for (let i = 0; i < octets.length; i++) { h ^= octets[i]; h = Math.imul(h, 0x01000193) >>> 0; }
+  return 'fnv-' + h.toString(16) + '-' + octets.length;
+}
+
+/* Résumé des changements entre deux versions : lignes modifiées, ajoutées, supprimées. */
+function comparerModeles(ancien, nouveau) {
+  const signature = (f) => JSON.stringify([f.client, f.date, f.montant, f.encaisse, f.statut, f.bu, f.conditions]);
+  const cle = (f, i) => (f.numero ? 'n:' + f.numero : 'i:' + i);
+  const avant = new Map();
+  ancien.factures.forEach((f, i) => avant.set(cle(f, i), signature(f)));
+  let ajoutees = 0; let modifiees = 0; let supprimees = 0;
+  const vues = new Set();
+  nouveau.factures.forEach((f, i) => {
+    const k = cle(f, i);
+    vues.add(k);
+    if (!avant.has(k)) ajoutees++;
+    else if (avant.get(k) !== signature(f)) modifiees++;
+  });
+  for (const k of avant.keys()) if (!vues.has(k)) supprimees++;
+  const parametres = ancien.cloture !== nouveau.cloture
+    || JSON.stringify(Object.entries(ancien.benchmarks)) !== JSON.stringify(Object.entries(nouveau.benchmarks))
+    || JSON.stringify(Array.from(ancien.referentiel.values())) !== JSON.stringify(Array.from(nouveau.referentiel.values()));
+  return { ajoutees, modifiees, supprimees, parametres };
+}
+
+/* ==========================================================================
+   4. CALCULS (chaque calcul est une fonction simple et vérifiable)
+   ========================================================================== */
+
+/* Début des 12 mois glissants : même jour un an plus tôt, plus un jour. */
+function debutPeriode(cloture) {
+  const d = new Date(cloture * JOUR_MS);
+  return Math.round(Date.UTC(d.getUTCFullYear() - 1, d.getUTCMonth(), d.getUTCDate()) / JOUR_MS) + 1;
+}
+/* Date d'échéance = date de facture + conditions. */
+function calculerEcheance(date, conditions) { return date + conditions; }
+/* Solde restant dû = montant TTC − montant encaissé. */
+function calculerSolde(montant, encaisse) { return montant - encaisse; }
+/* État à la clôture : soldée, échue ou non échue. */
+function calculerEtat(solde, echeance, cloture) {
+  if (solde <= 0) return 'Soldée';
+  return echeance < cloture ? 'Échue' : 'Non échue';
+}
+/* Jours de retard = clôture − échéance, si la facture est échue. */
+function calculerRetard(etat, echeance, cloture) { return etat === 'Échue' ? cloture - echeance : 0; }
+/* Tranche d'âge de la créance. */
+function calculerTranche(solde, retard) {
+  if (solde <= 0) return 'Soldée';
+  if (retard === 0) return 'Non échue';
+  if (retard <= 30) return '1-30 j';
+  if (retard <= 60) return '31-60 j';
+  if (retard <= 90) return '61-90 j';
+  return 'Plus de 90 j';
+}
+/* Contrôle de cohérence d'une facture (piste d'audit). */
+function estAnomalie(f) {
+  const s = normaliser(f.statut);
+  return f.encaisse > f.montant || f.encaisse < 0 || (s === 'payee' && f.solde !== 0) || (s === 'non payee' && f.encaisse !== 0);
+}
+/* Chiffre d'affaires TTC de la période (factures émises sur les 12 mois glissants). */
+function chiffreAffaires(factures, debut, cloture) {
+  return factures.reduce((s, f) => (f.date >= debut && f.date <= cloture ? s + f.montant : s), 0);
+}
+/* Encours clients = somme des soldes restant dus. */
+function encoursClients(factures) { return factures.reduce((s, f) => s + f.solde, 0); }
+/* Encours d'un état donné (« Échue » ou « Non échue »). */
+function encoursParEtat(factures, etat) { return factures.reduce((s, f) => (f.etat === etat ? s + f.solde : s), 0); }
+/* Encours d'une tranche d'âge. */
+function encoursParTranche(factures, tranche) { return factures.reduce((s, f) => (f.tranche === tranche ? s + f.solde : s), 0); }
+/* DSO = encours ÷ CA × nombre de jours de la période. */
+function calculerDso(encours, ca, nbJours) { return ca ? (encours / ca) * nbJours : 0; }
+/* Best Possible DSO = encours non échu ÷ CA × jours. */
+function calculerBestPossibleDso(nonEchu, ca, nbJours) { return ca ? (nonEchu / ca) * nbJours : 0; }
+/* Retard moyen pondéré (ADD) = DSO − Best Possible DSO. */
+function calculerRetardMoyen(dso, bpdso) { return dso - bpdso; }
+/* Taux de recouvrement = encaissé ÷ facturé, sur les factures échues à la clôture. */
+function calculerTauxRecouvrement(factures, cloture) {
+  let encaisse = 0; let facture = 0;
+  for (const f of factures) if (f.echeance < cloture) { encaisse += f.encaisse; facture += f.montant; }
+  return facture ? encaisse / facture : 0;
+}
+/* Part des créances de plus de 90 jours = créances > 90 j ÷ encours. */
+function calculerPartPlus90(plus90, encours) { return encours ? plus90 / encours : 0; }
+/* Indice d'impact = part de l'encours du client × DSO du client ÷ DSO cible × 100. */
+function calculerIndiceImpact(encoursClient, encoursTotal, dsoClient, dsoCible) {
+  return encoursTotal && dsoCible ? (encoursClient / encoursTotal) * dsoClient / dsoCible * 100 : 0;
+}
+/* Trésorerie libérable = MAX(0 ; encours − DSO cible ÷ jours × CA). */
+function calculerTresorerieLiberable(encours, ca, dsoCible, nbJours) { return Math.max(0, encours - (dsoCible / nbJours) * ca); }
+
+const statutDe = {
+  dso: (v, b) => (v <= b.dsoCible ? 'vert' : v <= b.dsoRouge ? 'orange' : 'rouge'),
+  taux: (v, b) => (v >= b.trVert ? 'vert' : v >= b.trRouge ? 'orange' : 'rouge'),
+  add: (v, b) => (v <= b.addVert ? 'vert' : v <= b.addRouge ? 'orange' : 'rouge'),
+  p90: (v, b) => (v <= b.p90Vert ? 'vert' : v <= b.p90Rouge ? 'orange' : 'rouge'),
+  impact: (v, b) => (v < b.impOrange ? 'vert' : v < b.impRouge ? 'orange' : 'rouge')
+};
+const GRAVITE = { vert: 0, neutre: 0, orange: 1, rouge: 2 };
+function pireStatut(...liste) { return liste.reduce((a, s) => (GRAVITE[s] > GRAVITE[a] ? s : a), 'vert'); }
+
+/* Les KPI d'un périmètre (global ou BU). */
+function calculerKpi(factures, m) {
+  const ca = chiffreAffaires(factures, m.debut, m.cloture);
+  const encours = encoursClients(factures);
+  const echu = encoursParEtat(factures, 'Échue');
+  const nonEchu = encoursParEtat(factures, 'Non échue');
+  const dso = calculerDso(encours, ca, m.nbJours);
+  const bpdso = calculerBestPossibleDso(nonEchu, ca, m.nbJours);
+  const add = calculerRetardMoyen(dso, bpdso);
+  const taux = calculerTauxRecouvrement(factures, m.cloture);
+  const plus90 = encoursParTranche(factures, 'Plus de 90 j');
+  const part90 = calculerPartPlus90(plus90, encours);
+  const immobilise = calculerTresorerieLiberable(encours, ca, m.benchmarks.dsoCible, m.nbJours);
+  let factureEchu = 0; let encaisseEchu = 0;
+  for (const f of factures) if (f.echeance < m.cloture) { factureEchu += f.montant; encaisseEchu += f.encaisse; }
+  return { ca, encours, echu, nonEchu, dso, bpdso, add, taux, plus90, part90, immobilise, factureEchu, encaisseEchu, nbFactures: factures.length };
+}
+
+/* Répartition des jours de DSO par tranche d'âge (la somme vaut le DSO). */
+function repartirDsoParTranche(factures, ca, nbJours) {
+  return TRANCHES.map((t) => ({ tranche: t, montant: encoursParTranche(factures, t), jours: calculerDso(encoursParTranche(factures, t), ca, nbJours) }));
+}
+
+/* Formation du DSO par mois de facturation : jours cumulés (le dernier point vaut le DSO à la clôture). */
+function listeMois(m) {
+  const premiere = Math.min(m.debut, m.factures.reduce((min, f) => Math.min(min, f.date), Infinity));
+  const d0 = new Date(premiere * JOUR_MS);
+  const d1 = new Date(m.cloture * JOUR_MS);
+  const mois = [];
+  let a = d0.getUTCFullYear(); let mo = d0.getUTCMonth();
+  while (a < d1.getUTCFullYear() || (a === d1.getUTCFullYear() && mo <= d1.getUTCMonth())) {
+    mois.push({ a, m: mo, debut: Math.round(Date.UTC(a, mo, 1) / JOUR_MS), fin: Math.round(Date.UTC(a, mo + 1, 0) / JOUR_MS) });
+    mo++; if (mo > 11) { mo = 0; a++; }
+  }
+  return mois;
+}
+function formerDsoParMois(factures, ca, nbJours, mois) {
+  let cumul = 0;
+  return mois.map((mo) => {
+    const solde = factures.reduce((s, f) => (f.date >= mo.debut && f.date <= mo.fin ? s + f.solde : s), 0);
+    const jours = calculerDso(solde, ca, nbJours);
+    cumul += jours;
+    return { mois: mo, solde, jours, cumul };
+  });
+}
+
+/* Chiffre d'affaires de la période par ville. */
+function chiffreAffairesParVille(factures, m) {
+  const villes = new Map();
+  for (const f of factures) {
+    if (f.date < m.debut || f.date > m.cloture) continue;
+    const nom = f.ville || 'Ville non renseignée';
+    const v = villes.get(nom) || { ville: nom, ca: 0, clients: new Set() };
+    v.ca += f.montant;
+    v.clients.add(f.client);
+    villes.set(nom, v);
+  }
+  return Array.from(villes.values()).sort((a, b) => b.ca - a.ca);
+}
+
+/* Indicateurs par client (DSO, indice d'impact, trésorerie libérable). */
+function calculerClients(m, encoursTotal) {
+  const groupes = new Map();
+  for (const fiche of m.referentiel.values()) groupes.set(fiche.nom, { fiche, factures: [] });
+  for (const f of m.factures) {
+    if (!groupes.has(f.client)) groupes.set(f.client, { fiche: { nom: f.client, bu: f.bu, ville: f.ville, conditions: f.conditions, code: '' }, factures: [] });
+    groupes.get(f.client).factures.push(f);
+  }
+  const b = m.benchmarks;
+  const resultat = [];
+  for (const { fiche, factures } of groupes.values()) {
+    const ca = chiffreAffaires(factures, m.debut, m.cloture);
+    const encours = encoursClients(factures);
+    const dso = calculerDso(encours, ca, m.nbJours);
+    const impact = calculerIndiceImpact(encours, encoursTotal, dso, b.dsoCible);
+    resultat.push({
+      nom: fiche.nom, bu: factures.length ? factures[0].bu : fiche.bu, ville: fiche.ville, conditions: fiche.conditions,
+      ca, encours, echu: encoursParEtat(factures, 'Échue'), plus90: encoursParTranche(factures, 'Plus de 90 j'),
+      dso, impact, tresorerie: calculerTresorerieLiberable(encours, ca, b.dsoCible, m.nbJours),
+      statutDso: statutDe.dso(dso, b), statutImpact: statutDe.impact(impact, b), nbFactures: factures.length
+    });
+  }
+  return resultat.sort((x, y) => y.impact - x.impact);
+}
+
+/* Les 3 points d'attention, rédigés avec des règles simples. */
+function pointsAttention(k, clients, b) {
+  const points = [];
+  /* Règle 1 : niveau du DSO par rapport à la cible */
+  if (k.dso > b.dsoCible) {
+    points.push({ statut: statutDe.dso(k.dso, b), titre: 'Niveau du DSO', texte: 'Le DSO atteint ' + format.jours(k.dso) + ' pour une cible de ' + format.joursEntiers(b.dsoCible) + ' : ' + format.jours(k.dso - b.dsoCible) + ' de trop, soit ' + format.kmad(k.immobilise) + ' de trésorerie immobilisée au-delà de la cible.' });
+  } else {
+    points.push({ statut: 'vert', titre: 'Niveau du DSO', texte: 'Le DSO de ' + format.jours(k.dso) + ' respecte la cible de ' + format.joursEntiers(b.dsoCible) + ' : la marge est de ' + format.jours(b.dsoCible - k.dso) + '.' });
+  }
+  /* Règle 2 : cause de l'écart (retards de paiement ou conditions accordées) */
+  let conclusion;
+  if (k.add > b.addRouge) conclusion = ' : au-delà du seuil rouge de ' + format.joursEntiers(b.addRouge) + ', la relance des retards est la priorité.';
+  else if (k.add > b.addVert) conclusion = ' : retards à surveiller (seuil vert ' + format.joursEntiers(b.addVert) + ').';
+  else conclusion = ' : retards maîtrisés.';
+  points.push({ statut: statutDe.add(k.add, b), titre: 'Cause de l\'écart', texte: 'Sur ' + format.jours(k.dso) + ' de DSO, ' + format.jours(k.bpdso) + ' sont incompressibles (factures non échues) et ' + format.jours(k.add) + ' viennent des retards de paiement' + conclusion });
+  /* Règle 3 : risque (> 90 j) et client prioritaire */
+  const prioritaire = clients.find((c) => c.tresorerie > 0) || null;
+  let texte = 'Les créances de plus de 90 jours représentent ' + format.pct(k.part90) + ' de l\'encours (' + format.kmad(k.plus90) + ').';
+  if (prioritaire) texte += ' Client prioritaire : ' + prioritaire.nom + ' (indice ' + format.indice(prioritaire.impact) + ') ; le ramener à ' + format.joursEntiers(b.dsoCible) + ' libérerait ' + format.kmad(prioritaire.tresorerie) + '.';
+  else texte += ' Aucun client ne dépasse la cible de DSO.';
+  points.push({ statut: pireStatut(statutDe.p90(k.part90, b), prioritaire ? prioritaire.statutImpact : 'vert'), titre: 'Risque et priorité', texte });
+  return points;
+}
+
+/* Tous les résultats, pour le global et chaque BU. */
+function calculerTout(m) {
+  const kGlobal = calculerKpi(m.factures, m);
+  const clients = calculerClients(m, kGlobal.encours);
+  const mois = listeMois(m);
+  const perimetres = new Map();
+  const creer = (id, libelle, bu, factures, couleur, rang) => {
+    const kpi = bu ? calculerKpi(factures, m) : kGlobal;
+    const clientsPerimetre = bu ? clients.filter((c) => c.bu === bu) : clients;
+    perimetres.set(id, {
+      id, libelle, bu, couleur, rang, kpi,
+      clients: clientsPerimetre,
+      tranches: repartirDsoParTranche(factures, kpi.ca, m.nbJours),
+      villes: chiffreAffairesParVille(factures, m),
+      formation: formerDsoParMois(factures, kpi.ca, m.nbJours, mois),
+      points: pointsAttention(kpi, clientsPerimetre, m.benchmarks)
+    });
+  };
+  creer('global', 'Vue globale', null, m.factures, COULEURS.accent, -1);
+  m.bus.forEach((bu, i) => creer('bu-' + slug(bu), bu, bu, m.factures.filter((f) => f.bu === bu), COULEURS.bu[i % COULEURS.bu.length], i));
+  return { perimetres, clients, mois, global: perimetres.get('global') };
+}
+
+function slug(texte) { return normaliser(texte).replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '').slice(0, 40) || 'bu'; }
+
+/* ==========================================================================
+   5. AFFICHAGE
+   ========================================================================== */
+
+const NBSP = ' ';
+const NF0 = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+const NF1 = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const FMT_MOIS = new Intl.DateTimeFormat('fr-FR', { month: 'short', year: '2-digit', timeZone: 'UTC' });
+const FMT_HEURE = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
+
+const format = {
+  milliers: (v) => NF0.format(v / 1000),
+  kmad: (v) => NF0.format(v / 1000) + NBSP + 'K' + NBSP + 'MAD',
+  mad: (v) => NF0.format(v) + NBSP + 'MAD',
+  joursNombre: (v) => NF1.format(v),
+  jours: (v) => NF1.format(v) + NBSP + 'j',
+  joursEntiers: (v) => NF0.format(v) + NBSP + 'j',
+  pctNombre: (v) => NF1.format(v * 100),
+  pct: (v) => NF1.format(v * 100) + NBSP + '%',
+  indice: (v) => NF1.format(v),
+  date: (j) => { const d = new Date(j * JOUR_MS); return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + d.getUTCFullYear(); },
+  dateIso: (j) => new Date(j * JOUR_MS).toISOString().slice(0, 10),
+  mois: (mo) => FMT_MOIS.format(new Date(Date.UTC(mo.a, mo.m, 1))),
+  heure: (d) => FMT_HEURE.format(d).replace(':', ' h '),
+  depuis: (d) => {
+    const s = Math.max(0, Math.round((Date.now() - d.getTime()) / 1000));
+    if (s < 60) return 'il y a ' + s + NBSP + 's';
+    if (s < 3600) return 'il y a ' + Math.floor(s / 60) + NBSP + 'min';
+    return 'à ' + format.heure(d);
+  }
+};
+
+const mouvementReduit = window.matchMedia('(prefers-reduced-motion: reduce)');
+function animationsReduites() { return mouvementReduit.matches; }
+
+/* Fabrique d'éléments : uniquement createElement et textContent. */
+const ATTRIBUTS_AUTORISES = new Set(['id', 'role', 'type', 'title', 'tabindex', 'for', 'placeholder', 'value', 'name', 'scope', 'autocomplete', 'inputmode', 'lang', 'hidden', 'disabled', 'colspan']);
+function el(balise, attributs, ...enfants) {
+  const n = document.createElement(balise);
+  if (attributs) {
+    for (const [cle, valeur] of Object.entries(attributs)) {
+      if (valeur === null || valeur === undefined || valeur === false) continue;
+      if (cle === 'class') n.className = valeur;
+      else if (cle === 'texte') n.textContent = String(valeur);
+      else if (cle.startsWith('aria-') || cle.startsWith('data-') || ATTRIBUTS_AUTORISES.has(cle)) n.setAttribute(cle, valeur === true ? '' : String(valeur));
+    }
+  }
+  for (const enfant of enfants.flat()) {
+    if (enfant === null || enfant === undefined || enfant === false) continue;
+    n.append(enfant instanceof Node ? enfant : document.createTextNode(String(enfant)));
+  }
+  return n;
+}
+const SVG_NS = 'http://www.w3.org/2000/svg';
+function icone(nom, classe) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'icone' + (classe ? ' ' + classe : ''));
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  const use = document.createElementNS(SVG_NS, 'use');
+  use.setAttribute('href', '#' + nom);
+  svg.append(use);
+  return svg;
+}
+function puceStatut(statut, texte) {
+  const s = STATUTS[statut] || STATUTS.neutre;
+  return el('span', { class: 'puce puce--' + statut }, icone(s.icone), el('span', { texte: texte || s.mot }));
+}
+
+/* État global de l'application */
+const app = {
+  modele: null,
+  resultats: null,
+  avertissements: [],
+  vue: 'global',
+  filtres: new Map(),
+  etatEcran: 'chargement',
+  messageErreur: '',
+  graphiques: new Map(),
+  observateurs: [],
+  ecran: null,
+  railManuel: false
+};
+
+const $ = (s, racine) => (racine || document).querySelector(s);
+const $$ = (s, racine) => Array.from((racine || document).querySelectorAll(s));
+
+/* ---------- Notifications (toasts) ---------- */
+function toast(type, titre, texte, duree) {
+  const conteneur = $('#toasts');
+  const map = { succes: ['i-ok', 'Succès'], info: ['i-info', 'Information'], attention: ['i-alerte', 'Attention'], erreur: ['i-erreur', 'Erreur'] };
+  const [nomIcone, mot] = map[type] || map.info;
+  const fermer = el('button', { class: 'toast__fermer', type: 'button', 'aria-label': 'Fermer la notification' }, icone('i-fermer'));
+  const t = el('div', { class: 'toast toast--' + type, role: type === 'erreur' ? 'alert' : 'status' },
+    icone(nomIcone, 'toast__icone'),
+    el('div', { class: 'toast__corps' }, el('p', { class: 'toast__titre' }, el('span', { class: 'toast__mot', texte: mot + ' · ' }), titre), texte ? el('p', { class: 'toast__texte', texte }) : null),
+    fermer);
+  const retirer = () => { t.classList.add('toast--sortie'); setTimeout(() => t.remove(), animationsReduites() ? 0 : 220); };
+  fermer.addEventListener('click', retirer);
+  conteneur.append(t);
+  while (conteneur.children.length > 4) conteneur.firstElementChild.remove();
+  setTimeout(retirer, duree || (type === 'erreur' ? 9000 : 5500));
+}
+
+/* ---------- Fenêtre de confirmation ---------- */
+function confirmer(titre, texte, libelleAction) {
+  return new Promise((resoudre) => {
+    const dlg = $('#dlg-confirmer');
+    $('#dlg-titre').textContent = titre;
+    $('#dlg-texte').textContent = texte;
+    const ok = $('#dlg-ok');
+    ok.textContent = libelleAction;
+    const fin = (valeur) => { dlg.removeEventListener('close', surFermeture); ok.removeEventListener('click', surOk); if (dlg.open) dlg.close(); resoudre(valeur); };
+    const surOk = () => fin(true);
+    const surFermeture = () => fin(false);
+    ok.addEventListener('click', surOk);
+    dlg.addEventListener('close', surFermeture);
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else resoudre(window.confirm(texte));
+  });
+}
+
+/* ---------- Navigation (menu latéral et onglets mobiles) ---------- */
+function iconeBu(bu) {
+  const n = normaliser(bu);
+  if (/filature|tissage|fil/.test(n)) return 'i-filature';
+  if (/confection|pret|porter|mode/.test(n)) return 'i-confection';
+  if (/linge|maison|export/.test(n)) return 'i-linge';
+  return 'i-couches';
+}
+function libelleCourt(bu) { return String(bu).split(/[\s&,]+/)[0] || bu; }
+
+function listeVues() {
+  const vues = [{ id: 'global', libelle: 'Global', court: 'Global', icone: 'i-global', couleur: COULEURS.accent }];
+  if (app.resultats) {
+    for (const p of app.resultats.perimetres.values()) {
+      if (!p.bu) continue;
+      vues.push({ id: p.id, libelle: p.bu, court: libelleCourt(p.bu), icone: iconeBu(p.bu), couleur: p.couleur });
+    }
+  }
+  return vues;
+}
+
+function construireNavigation() {
+  const vues = listeVues();
+  const liste = $('#nav-liste');
+  const onglets = $('#onglets-liste');
+  liste.replaceChildren(...vues.map((v) => {
+    const b = el('button', { class: 'nav-lien', type: 'button', 'data-vue': v.id, title: v.libelle },
+      icone(v.icone, 'nav-lien__icone'), el('span', { class: 'nav-lien__texte', texte: v.libelle }), el('span', { class: 'nav-lien__point' }));
+    b.style.setProperty('--couleur-vue', v.couleur);
+    return el('li', null, b);
+  }));
+  onglets.replaceChildren(...vues.map((v) => {
+    const b = el('button', { class: 'onglet', type: 'button', 'data-vue': v.id, 'aria-label': v.libelle }, icone(v.icone), el('span', { texte: v.court }));
+    b.style.setProperty('--couleur-vue', v.couleur);
+    return b;
+  }));
+  $$('[data-vue]').forEach((b) => b.addEventListener('click', () => allerA(b.getAttribute('data-vue'))));
+  marquerVueActive();
+}
+
+function marquerVueActive() {
+  $$('[data-vue]').forEach((b) => {
+    if (b.getAttribute('data-vue') === app.vue) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+}
+
+function allerA(id) {
+  if (location.hash !== '#' + id) location.hash = id;
+  else changerVue(id);
+}
+
+function changerVue(id) {
+  const existe = app.resultats ? app.resultats.perimetres.has(id) : id === 'global';
+  const cible = existe ? id : 'global';
+  if (cible === app.vue && app.ecran) return;
+  app.vue = cible;
+  marquerVueActive();
+  construireEcran();
+  window.scrollTo(0, 0);
+  const titre = $('#titre-ecran');
+  if (titre) titre.focus({ preventScroll: true });
+}
+
+/* ---------- Écrans ---------- */
+function disposerGraphiques() {
+  for (const g of app.graphiques.values()) g.dispose();
+  app.graphiques.clear();
+  for (const o of app.observateurs) o.disconnect();
+  app.observateurs = [];
+}
+
+function boutonInfo(id, texte) {
+  return [
+    el('button', { class: 'info', type: 'button', 'aria-label': 'Formule', 'aria-describedby': id }, icone('i-info')),
+    el('span', { class: 'infobulle', role: 'tooltip', id, texte })
+  ];
+}
+
+function construireEcran() {
+  disposerGraphiques();
+  const contenu = $('#contenu');
+  contenu.replaceChildren();
+  app.ecran = null;
+  document.title = 'ATLAS DISTRIBUTION · Trésorerie, recouvrement et BFR';
+  if (!app.resultats) {
+    if (app.etatEcran === 'erreur') contenu.append(ecranErreur());
+    else if (app.etatEcran === 'vide') contenu.append(ecranVide());
+    else contenu.append(ecranChargement());
+    return;
+  }
+  const p = app.resultats.perimetres.get(app.vue) || app.resultats.global;
+  const m = app.modele;
+  const estGlobal = !p.bu;
+  document.title = (estGlobal ? 'Global' : p.bu) + ' · ATLAS DISTRIBUTION';
+  const refs = { kpis: new Map(), graph: {} };
+
+  /* En-tête */
+  const boutonExport = el('button', { class: 'bouton bouton--principal', type: 'button' }, icone('i-export'), el('span', { texte: 'Exporter le détail' }));
+  boutonExport.addEventListener('click', exporter);
+  refs.audit = el('span', { class: 'badge-audit' });
+  refs.sousTitre = el('p', { class: 'entete__sous-titre' });
+  const entete = el('header', { class: 'entete' },
+    el('div', { class: 'entete__textes' },
+      el('p', { class: 'surtitre', texte: 'ATLAS DISTRIBUTION · Trésorerie, recouvrement et BFR' }),
+      el('h1', { class: 'titre', id: 'titre-ecran', tabindex: '-1', texte: estGlobal ? 'Vue globale' : p.bu }),
+      refs.sousTitre),
+    el('div', { class: 'entete__actions' }, refs.audit, boutonExport));
+  entete.style.setProperty('--couleur-vue', p.couleur);
+
+  /* Réponse principale */
+  refs.reponseTitre = el('p', { class: 'reponse__titre' });
+  refs.reponsePuce = el('span', { class: 'reponse__puce' });
+  refs.reponseDetail = el('p', { class: 'reponse__detail' });
+  const reponse = el('section', { class: 'reponse verre', 'aria-label': 'Réponse principale' }, el('div', { class: 'reponse__ligne' }, refs.reponsePuce, refs.reponseTitre), refs.reponseDetail);
+
+  /* Cartes KPI */
+  const definitions = [
+    { cle: 'dso', label: 'DSO', formule: 'DSO = Encours clients ÷ CA TTC des 12 mois glissants × nombre de jours de la période (365). Méthode comptable « par le chiffre d\'affaires ».' },
+    { cle: 'add', label: 'Retard moyen (ADD)', formule: 'Retard moyen pondéré = DSO − Best Possible DSO. Best Possible DSO = encours non échu ÷ CA × jours : les jours de DSO dus aux seuls retards.' },
+    { cle: 'p90', label: 'Créances > 90 j', formule: 'Part des créances > 90 j = soldes en retard de plus de 90 jours ÷ encours clients total.' },
+    { cle: 'encours', label: 'Encours clients', formule: 'Encours = Σ (montant TTC − montant encaissé) des factures non soldées à la clôture. Jauge : part de l\'encours déjà échue.' }
+  ];
+  const grilleKpi = el('section', { class: 'kpis', 'aria-label': 'Indicateurs clés' });
+  for (const d of definitions) {
+    const idBulle = 'formule-' + d.cle;
+    const carte = el('article', { class: 'kpi verre', 'data-kpi': d.cle });
+    const nombre = el('span', { class: 'kpi__nombre' });
+    const unite = el('span', { class: 'kpi__unite' });
+    const remplissage = el('span', { class: 'metre__rempli' });
+    const repere1 = el('span', { class: 'metre__repere' });
+    const repere2 = el('span', { class: 'metre__repere' });
+    const metre = el('div', { class: 'metre', role: 'meter', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0', 'aria-label': d.label }, remplissage, repere1, repere2);
+    const puce = el('span', { class: 'kpi__puce' });
+    const pied = el('span', { class: 'kpi__pied-texte' });
+    carte.append(
+      el('header', { class: 'kpi__tete' }, el('h2', { class: 'kpi__label', texte: d.label }), el('span', { class: 'info-groupe' }, ...boutonInfo(idBulle, d.formule))),
+      el('p', { class: 'kpi__valeur' }, nombre, unite),
+      metre,
+      el('p', { class: 'kpi__pied' }, puce, pied));
+    grilleKpi.append(carte);
+    refs.kpis.set(d.cle, { carte, nombre, unite, remplissage, repere1, repere2, metre, puce, pied });
+  }
+
+  /* Jauge du taux de recouvrement */
+  refs.graph.jauge = el('div', { class: 'graph graph--jauge', role: 'img' });
+  refs.jaugePuce = el('div', { class: 'jauge__puce' });
+  refs.jaugeFaits = el('dl', { class: 'faits' });
+  const carteJauge = el('section', { class: 'bloc bloc--jauge verre', 'aria-labelledby': 't-jauge', 'data-kpi': 'taux' },
+    el('header', { class: 'bloc__tete' }, el('h2', { class: 'bloc__titre', id: 't-jauge', texte: 'Taux de recouvrement' }), el('span', { class: 'info-groupe' }, ...boutonInfo('formule-taux', 'Taux de recouvrement = Σ montants encaissés ÷ Σ montants facturés, sur les factures dont l\'échéance est antérieure à la date de clôture.'))),
+    el('p', { class: 'legende', texte: 'Des sommes échues, quelle part est déjà encaissée ?' }),
+    refs.graph.jauge, refs.jaugePuce, refs.jaugeFaits);
+
+  /* Carte du Maroc */
+  refs.graph.carte = el('div', { class: 'graph graph--carte', role: 'img' });
+  refs.listeVilles = el('ol', { class: 'villes' });
+  refs.villesHors = el('p', { class: 'legende villes__hors', hidden: true });
+  const carteMaroc = el('section', { class: 'bloc bloc--carte verre', 'aria-labelledby': 't-carte' },
+    el('header', { class: 'bloc__tete' }, el('h2', { class: 'bloc__titre', id: 't-carte', texte: 'Chiffre d\'affaires par ville' }), el('span', { class: 'info-groupe' }, ...boutonInfo('formule-carte', 'CA TTC par ville = Σ montants TTC des factures émises sur les 12 mois glissants, regroupées selon la ville du client (référentiel).'))),
+    el('p', { class: 'legende', texte: 'CA TTC des 12 mois glissants, en milliers de MAD · taille des points proportionnelle au CA' }),
+    el('div', { class: 'carte-maroc' }, refs.graph.carte, el('div', { class: 'carte-maroc__liste' }, el('h3', { class: 'legende legende--titre', texte: 'Classement des villes' }), refs.listeVilles, refs.villesHors)));
+
+  const grille = el('div', { class: 'grille' }, grilleKpi, carteJauge);
+  carteMaroc.classList.replace('bloc--carte', 'bloc--plein');
+
+  /* Graphiques spécifiques */
+  refs.points = el('ol', { class: 'points' });
+  const cartePoints = el('section', { class: 'bloc verre', 'aria-labelledby': 't-points' },
+    el('header', { class: 'bloc__tete' }, el('h2', { class: 'bloc__titre', id: 't-points', texte: 'Points d\'attention' })),
+    el('p', { class: 'legende', texte: 'Rédigés automatiquement à partir des chiffres, selon des règles fixes.' }),
+    refs.points);
+  refs.graph.radar = el('div', { class: 'graph graph--radar', role: 'img' });
+  if (estGlobal) {
+    grille.append(
+      el('section', { class: 'bloc bloc--a verre', 'aria-labelledby': 't-radar' },
+        el('header', { class: 'bloc__tete' }, el('h2', { class: 'bloc__titre', id: 't-radar', texte: 'Répartition du DSO' }), el('span', { class: 'info-groupe' }, ...boutonInfo('formule-radar', 'Jours de DSO par tranche d\'âge = encours de la tranche ÷ CA × jours. La somme des 5 tranches redonne le DSO. Chaque axe a sa propre échelle ; la valeur globale est indiquée sous son nom.'))),
+        el('p', { class: 'legende', texte: 'Jours de DSO portés par chaque tranche d\'âge : global et par BU' }),
+        refs.graph.radar),
+      carteMaroc,
+      cartePoints);
+    cartePoints.classList.add('bloc--plein');
+  } else {
+    refs.graph.aire = el('div', { class: 'graph graph--aire', role: 'img' });
+    grille.append(
+      el('section', { class: 'bloc bloc--a verre', 'aria-labelledby': 't-aire' },
+        el('header', { class: 'bloc__tete' }, el('h2', { class: 'bloc__titre', id: 't-aire', texte: 'Tendance du DSO' }), el('span', { class: 'info-groupe' }, ...boutonInfo('formule-aire', 'Formation du DSO = Σ cumulée, mois de facture par mois de facture, de (soldes encore dus ÷ CA de la période × jours). Le dernier point est le DSO à la clôture.'))),
+        el('p', { class: 'legende', texte: 'Jours de DSO cumulés par mois de facturation : BU et global, face à la cible' }),
+        refs.graph.aire),
+      carteMaroc,
+      el('section', { class: 'bloc bloc--a verre', 'aria-labelledby': 't-radar' },
+        el('header', { class: 'bloc__tete' }, el('h2', { class: 'bloc__titre', id: 't-radar', texte: 'Indice d\'impact par client' }), el('span', { class: 'info-groupe' }, ...boutonInfo('formule-impact', 'Indice d\'impact = part de l\'encours total portée par le client × DSO du client ÷ DSO cible × 100.'))),
+        el('p', { class: 'legende', texte: 'Poids de chaque client dans la dégradation du DSO, face aux seuils' }),
+        refs.graph.radar),
+      cartePoints);
+    cartePoints.classList.add('bloc--b');
+  }
+
+  /* Tableau des clients avec 2 filtres */
+  const filtres = filtresVue();
+  const recherche = el('input', { class: 'champ', type: 'search', placeholder: 'Rechercher un client', 'aria-label': 'Rechercher un client', autocomplete: 'off', value: filtres.recherche });
+  const choix = el('select', { class: 'champ champ--choix', 'aria-label': 'Filtrer par priorité' },
+    el('option', { value: 'tous', texte: 'Toutes les priorités' }), el('option', { value: 'rouge', texte: 'Critique' }), el('option', { value: 'orange', texte: 'À surveiller' }), el('option', { value: 'vert', texte: 'Maîtrisé' }));
+  choix.value = filtres.statut;
+  recherche.addEventListener('input', () => { filtres.recherche = recherche.value; remplirTableau(); });
+  choix.addEventListener('change', () => { filtres.statut = choix.value; remplirTableau(); });
+  refs.corpsTableau = el('tbody');
+  refs.compteTableau = el('p', { class: 'legende', role: 'status' });
+  const entetesTableau = ['Client', 'DSO', 'Encours', '> 90 j', 'Indice d\'impact', 'Priorité'];
+  refs.entetesTableau = entetesTableau;
+  const tableau = el('table', { class: 'tableau' },
+    el('caption', { class: 'visuellement-cache', texte: 'Clients du périmètre, triés par indice d\'impact décroissant' }),
+    el('thead', null, el('tr', null, ...entetesTableau.map((t, i) => el('th', { scope: 'col', class: i > 0 && i < entetesTableau.length - 1 ? 'nombre' : '', texte: t })))),
+    refs.corpsTableau);
+  grille.append(el('section', { class: 'bloc bloc--plein verre', 'aria-labelledby': 't-clients' },
+    el('header', { class: 'bloc__tete bloc__tete--filtres' }, el('h2', { class: 'bloc__titre', id: 't-clients', texte: 'Clients' }), el('div', { class: 'filtres' }, recherche, choix)),
+    refs.compteTableau,
+    el('div', { class: 'tableau-conteneur' }, tableau)));
+
+  contenu.append(entete, reponse, grille);
+  app.ecran = refs;
+  initialiserGraphiques();
+  remplirEcran(false);
+}
+
+function filtresVue() {
+  if (!app.filtres.has(app.vue)) app.filtres.set(app.vue, { recherche: '', statut: 'tous' });
+  return app.filtres.get(app.vue);
+}
+
+/* Met à jour l'écran en place (sans le reconstruire) : onglet, filtres et défilement sont conservés. */
+function remplirEcran(estMiseAJour) {
+  const refs = app.ecran;
+  if (!refs || !app.resultats) return;
+  const p = app.resultats.perimetres.get(app.vue) || app.resultats.global;
+  const m = app.modele;
+  const b = m.benchmarks;
+  const k = p.kpi;
+
+  refs.sousTitre.textContent = 'Clôture au ' + format.date(m.cloture) + ' · 12 mois glissants du ' + format.date(m.debut) + ' · ' + NF0.format(k.nbFactures) + ' factures · CA ' + format.kmad(k.ca);
+  const auditOk = m.audit.doublons === 0 && m.audit.anomalies === 0;
+  refs.audit.replaceChildren(icone(auditOk ? 'i-ok' : 'i-alerte'), el('span', { texte: auditOk ? 'Piste d\'audit conforme' : 'Piste d\'audit : ' + m.audit.doublons + ' doublon(s), ' + m.audit.anomalies + ' anomalie(s)' }));
+  refs.audit.className = 'badge-audit ' + (auditOk ? 'badge-audit--ok' : 'badge-audit--alerte');
+
+  /* Réponse principale */
+  const sDso = statutDe.dso(k.dso, b);
+  refs.reponsePuce.replaceChildren(puceStatut(sDso));
+  const ecart = k.dso - b.dsoCible;
+  refs.reponseTitre.textContent = ecart > 0
+    ? 'DSO de ' + format.jours(k.dso) + ' : ' + format.jours(ecart) + ' au-dessus de la cible de ' + format.joursEntiers(b.dsoCible) + '.'
+    : 'DSO de ' + format.jours(k.dso) + ' : sous la cible de ' + format.joursEntiers(b.dsoCible) + '.';
+  refs.reponseDetail.textContent = (k.immobilise > 0 ? format.kmad(k.immobilise) + ' de trésorerie immobilisée au-delà de la cible · ' : '') + 'encours ' + format.kmad(k.encours) + ' · recouvrement ' + format.pct(k.taux) + ' des sommes échues.';
+
+  /* Cartes KPI */
+  const vals = {
+    dso: { v: k.dso, texte: format.joursNombre(k.dso), unite: 'j', statut: sDso, max: Math.max(b.dsoRouge * 1.5, k.dso * 1.1), reperes: [b.dsoCible, b.dsoRouge], pied: 'Cible ' + format.joursEntiers(b.dsoCible) + ' · écart ' + (ecart >= 0 ? '+' : '') + format.jours(ecart), titre: format.jours(k.dso) },
+    add: { v: k.add, texte: format.joursNombre(k.add), unite: 'j', statut: statutDe.add(k.add, b), max: Math.max(b.addRouge * 2, k.add * 1.1), reperes: [b.addVert, b.addRouge], pied: 'Best Possible DSO ' + format.jours(k.bpdso), titre: format.jours(k.add) },
+    p90: { v: k.part90, texte: format.pctNombre(k.part90), unite: '%', statut: statutDe.p90(k.part90, b), max: Math.max(b.p90Rouge * 2, k.part90 * 1.1), reperes: [b.p90Vert, b.p90Rouge], pied: format.kmad(k.plus90) + ' · seuils ' + format.pct(b.p90Vert) + ' / ' + format.pct(b.p90Rouge), titre: format.pct(k.part90) },
+    encours: { v: k.encours, texte: format.milliers(k.encours), unite: 'K MAD', statut: 'neutre', max: k.encours || 1, jauge: k.echu, reperes: [], pied: 'dont échu ' + format.kmad(k.echu) + ' (' + format.pct(k.encours ? k.echu / k.encours : 0) + ')', titre: format.mad(k.encours) }
+  };
+  for (const [cle, d] of Object.entries(vals)) {
+    const r = refs.kpis.get(cle);
+    const ancien = r.carte.getAttribute('data-valeur');
+    const nouveau = d.texte + ' ' + d.unite;
+    r.carte.className = 'kpi verre kpi--' + d.statut;
+    r.unite.textContent = d.unite.replace(/ /g, NBSP);
+    r.nombre.setAttribute('title', d.titre);
+    animerNombre(r.nombre, ancien === null ? 0 : parseFloat(r.carte.getAttribute('data-brut')), d.v, cle);
+    const part = Math.max(0, Math.min(1, (d.jauge !== undefined ? d.jauge : d.v) / d.max));
+    r.remplissage.style.width = (part * 100).toFixed(2) + '%';
+    r.metre.setAttribute('aria-valuenow', String(Math.round(part * 100)));
+    r.metre.setAttribute('aria-valuetext', d.titre);
+    [r.repere1, r.repere2].forEach((rep, i) => {
+      if (d.reperes[i] === undefined) { rep.hidden = true; return; }
+      rep.hidden = false;
+      rep.style.left = (Math.min(1, d.reperes[i] / d.max) * 100).toFixed(2) + '%';
+    });
+    r.puce.replaceChildren(puceStatut(d.statut, d.statut === 'neutre' ? 'Suivi' : null));
+    r.pied.textContent = d.pied;
+    r.carte.setAttribute('data-valeur', nouveau);
+    r.carte.setAttribute('data-brut', String(d.v));
+    if (estMiseAJour && ancien !== null && ancien !== nouveau) illuminer(r.carte);
+  }
+
+  /* Jauge : faits et statut */
+  const sTaux = statutDe.taux(k.taux, b);
+  const carteJauge = refs.graph.jauge.closest('[data-kpi]');
+  const ancienTaux = carteJauge.getAttribute('data-valeur');
+  const nouveauTaux = format.pct(k.taux);
+  carteJauge.setAttribute('data-valeur', nouveauTaux);
+  if (estMiseAJour && ancienTaux !== null && ancienTaux !== nouveauTaux) illuminer(carteJauge);
+  refs.jaugePuce.replaceChildren(puceStatut(sTaux), el('span', { class: 'legende', texte: 'Seuils : ' + format.pct(b.trRouge) + ' (rouge) · ' + format.pct(b.trVert) + ' (vert)' }));
+  refs.jaugeFaits.replaceChildren(
+    el('div', null, el('dt', { texte: 'Facturé échu' }), el('dd', { texte: format.kmad(k.factureEchu) })),
+    el('div', null, el('dt', { texte: 'Encaissé' }), el('dd', { texte: format.kmad(k.encaisseEchu) })),
+    el('div', null, el('dt', { texte: 'Reste dû échu' }), el('dd', { texte: format.kmad(k.factureEchu - k.encaisseEchu) })));
+
+  /* Villes */
+  const villesConnues = new Map(VILLES.map((v) => [normaliser(v[0]), v]));
+  refs.listeVilles.replaceChildren(...p.villes.map((v, i) => {
+    const li = el('li', { class: 'villes__ligne' }, el('span', { class: 'villes__rang', texte: String(i + 1) }), el('span', { class: 'villes__nom', texte: v.ville }), el('span', { class: 'villes__valeur', texte: format.kmad(v.ca) }));
+    const barre = el('span', { class: 'villes__barre' });
+    barre.style.width = ((v.ca / (p.villes[0].ca || 1)) * 100).toFixed(1) + '%';
+    barre.style.background = p.couleur;
+    li.append(barre);
+    return li;
+  }));
+  const horsCarte = p.villes.filter((v) => !villesConnues.has(normaliser(v.ville)));
+  refs.villesHors.hidden = horsCarte.length === 0;
+  refs.villesHors.textContent = horsCarte.length ? 'Villes non localisées sur la carte : ' + horsCarte.map((v) => v.ville).join(', ') + '.' : '';
+
+  /* Points d'attention */
+  refs.points.replaceChildren(...p.points.map((pt) => el('li', { class: 'point point--' + pt.statut }, el('div', { class: 'point__tete' }, puceStatut(pt.statut), el('h3', { class: 'point__titre', texte: pt.titre })), el('p', { class: 'point__texte', texte: pt.texte }))));
+
+  remplirTableau();
+  mettreAJourGraphiques(p);
+}
+
+function remplirTableau() {
+  const refs = app.ecran;
+  if (!refs || !app.resultats) return;
+  const p = app.resultats.perimetres.get(app.vue) || app.resultats.global;
+  const estGlobal = !p.bu;
+  const f = filtresVue();
+  const recherche = normaliser(f.recherche);
+  const lignes = p.clients.filter((c) => (f.statut === 'tous' || c.statutImpact === f.statut) && (!recherche || normaliser(c.nom).includes(recherche) || normaliser(c.ville).includes(recherche)));
+  const entetes = refs.entetesTableau;
+  refs.corpsTableau.replaceChildren(...lignes.map((c) => {
+    const sousLigne = [c.ville || 'Ville non renseignée'].concat(estGlobal ? [c.bu] : []).join(' · ');
+    const cellules = [
+      el('th', { scope: 'row', 'data-label': entetes[0] }, el('span', { class: 'client__nom', texte: c.nom }), el('span', { class: 'client__info', texte: sousLigne })),
+      el('td', { class: 'nombre', 'data-label': 'DSO', texte: format.jours(c.dso) }),
+      el('td', { class: 'nombre', 'data-label': 'Encours', texte: format.kmad(c.encours) }),
+      el('td', { class: 'nombre', 'data-label': '> 90 j', texte: format.kmad(c.plus90) }),
+      el('td', { class: 'nombre', 'data-label': 'Indice d\'impact', texte: format.indice(c.impact) }),
+      el('td', { 'data-label': 'Priorité' }, puceStatut(c.statutImpact))];
+    return el('tr', null, ...cellules);
+  }));
+  if (lignes.length === 0) {
+    refs.corpsTableau.append(el('tr', null, el('td', { class: 'tableau__vide', colspan: String(entetes.length), texte: 'Aucun client ne correspond à ces filtres.' })));
+  }
+  refs.compteTableau.textContent = lignes.length + ' client(s) affiché(s) sur ' + p.clients.length + ' · tri par indice d\'impact décroissant';
+}
+
+/* Les chiffres qui montent (désactivé si « réduire les animations »). */
+const animationsEnCours = new WeakMap();
+function animerNombre(noeud, depart, arrivee, cle) {
+  const formateur = cle === 'p90' ? format.pctNombre : cle === 'encours' ? format.milliers : format.joursNombre;
+  const precedente = animationsEnCours.get(noeud);
+  if (precedente) cancelAnimationFrame(precedente);
+  if (animationsReduites() || !Number.isFinite(depart) || depart === arrivee) { noeud.textContent = formateur(arrivee); return; }
+  const debut = performance.now();
+  const duree = 900;
+  const pas = (t) => {
+    const x = Math.min(1, (t - debut) / duree);
+    const e = 1 - Math.pow(1 - x, 3);
+    noeud.textContent = formateur(depart + (arrivee - depart) * e);
+    if (x < 1) animationsEnCours.set(noeud, requestAnimationFrame(pas));
+    else { noeud.textContent = formateur(arrivee); animationsEnCours.delete(noeud); }
+  };
+  animationsEnCours.set(noeud, requestAnimationFrame(pas));
+}
+
+/* Les KPI qui ont changé s'illuminent pendant 2 secondes. */
+function illuminer(noeud) {
+  noeud.classList.remove('maj');
+  void noeud.offsetWidth;
+  noeud.classList.add('maj');
+  setTimeout(() => noeud.classList.remove('maj'), 2000);
+}
+
+/* États : chargement, vide, erreur */
+function ecranChargement() {
+  const bloc = (classe) => el('div', { class: 'squelette ' + classe });
+  return el('section', { class: 'etat etat--chargement', 'aria-busy': 'true', 'aria-label': 'Chargement des données' },
+    el('p', { class: 'visuellement-cache', role: 'status', texte: 'Chargement des données…' }),
+    bloc('squelette--titre'), bloc('squelette--reponse'),
+    el('div', { class: 'kpis' }, bloc('squelette--kpi'), bloc('squelette--kpi'), bloc('squelette--kpi'), bloc('squelette--kpi')),
+    el('div', { class: 'grille' }, bloc('squelette--jauge'), bloc('squelette--carte')));
+}
+
+function ecranVide() {
+  const direct = 'showOpenFilePicker' in window;
+  const principal = el('button', { class: 'bouton bouton--principal', type: 'button' }, icone(direct ? 'i-lien' : 'i-import'), el('span', { texte: direct ? 'Connecter mon fichier Excel' : 'Importer un fichier' }));
+  principal.addEventListener('click', direct ? connecterFichier : ouvrirImport);
+  const secondaire = direct ? el('button', { class: 'bouton bouton--secondaire', type: 'button' }, icone('i-import'), el('span', { texte: 'Importer un fichier' })) : null;
+  if (secondaire) secondaire.addEventListener('click', ouvrirImport);
+  const zone = el('div', { class: 'zone-depot', role: 'button', tabindex: '0', 'aria-label': 'Déposer un fichier Excel ou cliquer pour parcourir' },
+    icone('i-depot', 'zone-depot__icone'), el('p', { texte: 'Glissez votre fichier Excel ici' }), el('p', { class: 'legende', texte: '.xlsx, .xlsm, .xls ou .csv · 10 Mo maximum · lu uniquement sur cet appareil' }));
+  zone.addEventListener('click', ouvrirImport);
+  zone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ouvrirImport(); } });
+  return el('section', { class: 'etat etat--vide verre', 'aria-labelledby': 'titre-ecran' },
+    icone('i-fichier', 'etat__icone'),
+    el('h1', { class: 'titre', id: 'titre-ecran', tabindex: '-1', texte: 'Connectez vos données' }),
+    el('p', { class: 'etat__texte', texte: 'Aucun fichier n\'est encore connecté. Choisissez votre classeur Excel : il est lu dans ce navigateur, rien n\'est envoyé sur Internet.' }),
+    direct ? null : el('p', { class: 'etat__note', texte: 'Le suivi en direct fonctionne avec Chrome ou Edge sur ordinateur. Ici, importez à nouveau le fichier après chaque modification.' }),
+    el('div', { class: 'etat__actions' }, principal, secondaire),
+    zone);
+}
+
+function ecranErreur() {
+  const reessayer = el('button', { class: 'bouton bouton--principal', type: 'button' }, icone('i-sync'), el('span', { texte: 'Réessayer' }));
+  reessayer.addEventListener('click', () => { app.etatEcran = 'chargement'; construireEcran(); chargerAuDemarrage(); });
+  const importer = el('button', { class: 'bouton bouton--secondaire', type: 'button' }, icone('i-import'), el('span', { texte: 'Importer un autre fichier' }));
+  importer.addEventListener('click', ouvrirImport);
+  return el('section', { class: 'etat etat--erreur verre', role: 'alert', 'aria-labelledby': 'titre-ecran' },
+    icone('i-erreur', 'etat__icone'),
+    el('h1', { class: 'titre', id: 'titre-ecran', tabindex: '-1', texte: 'Lecture impossible' }),
+    el('p', { class: 'etat__texte', texte: app.messageErreur || 'Le fichier n\'a pas pu être lu.' }),
+    el('div', { class: 'etat__actions' }, reessayer, importer));
+}
+
+/* Export Excel du périmètre affiché (cellules neutralisées contre les formules piégées). */
+function exporter() {
+  if (!app.resultats) return;
+  const p = app.resultats.perimetres.get(app.vue) || app.resultats.global;
+  const m = app.modele;
+  try {
+    const n = neutraliserPourExport;
+    const clients = [['Client', 'BU', 'Ville', 'CA TTC période (MAD)', 'Encours (MAD)', 'Encours > 90 j (MAD)', 'DSO (j)', 'Indice d\'impact', 'Trésorerie libérable (MAD)', 'Priorité']]
+      .concat(p.clients.map((c) => [n(c.nom), n(c.bu), n(c.ville), c.ca, c.encours, c.plus90, Math.round(c.dso * 10) / 10, Math.round(c.impact * 100) / 100, Math.round(c.tresorerie), n(STATUTS[c.statutImpact].mot)]));
+    const facturesPerimetre = p.bu ? m.factures.filter((f) => f.bu === p.bu) : m.factures;
+    const factures = [['N° de facture', 'Client', 'BU', 'Ville', 'Date de facture', 'Montant TTC', 'Montant encaissé', 'Solde restant dû', 'Date d\'échéance', 'État à la clôture', 'Jours de retard', 'Tranche d\'âge']]
+      .concat(facturesPerimetre.map((f) => [n(f.numero), n(f.client), n(f.bu), n(f.ville), format.date(f.date), f.montant, f.encaisse, f.solde, format.date(f.echeance), n(f.etat), f.retard, n(f.tranche)]));
+    const k = p.kpi;
+    const synthese = [['Indicateur', 'Valeur'], ['Périmètre', n(p.bu || 'Global')], ['Date de clôture', format.date(m.cloture)], ['CA TTC période (MAD)', k.ca], ['Encours (MAD)', k.encours], ['DSO (j)', Math.round(k.dso * 10) / 10], ['Retard moyen ADD (j)', Math.round(k.add * 10) / 10], ['Taux de recouvrement', Math.round(k.taux * 1000) / 1000], ['Part des créances > 90 j', Math.round(k.part90 * 1000) / 1000]];
+    const classeur = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(classeur, XLSX.utils.aoa_to_sheet(synthese), 'Synthèse');
+    XLSX.utils.book_append_sheet(classeur, XLSX.utils.aoa_to_sheet(clients), 'Clients');
+    XLSX.utils.book_append_sheet(classeur, XLSX.utils.aoa_to_sheet(factures), 'Factures');
+    XLSX.writeFile(classeur, 'atlas-distribution_' + (p.bu ? slug(p.bu) : 'global') + '_' + format.dateIso(m.cloture) + '.xlsx', { compression: true });
+    toast('succes', 'Export prêt', 'Le fichier Excel du périmètre « ' + (p.bu || 'Global') + ' » a été téléchargé.');
+  } catch (e) {
+    toast('erreur', 'Export impossible', 'Le fichier n\'a pas pu être créé. Réessayez.');
+  }
+}
+
+/* ==========================================================================
+   6. GRAPHIQUES (Apache ECharts)
+   ========================================================================== */
+
+const POLICE = 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const STYLE_BULLE = {
+  backgroundColor: 'rgba(0, 10, 46, 0.92)', borderColor: 'rgba(148, 170, 255, 0.45)', borderWidth: 1, padding: [10, 14],
+  textStyle: { color: '#FFFFFF', fontFamily: POLICE, fontSize: 13 },
+  extraCssText: 'border-radius:12px; box-shadow:0 12px 32px rgba(0,0,0,.5), 0 0 18px rgba(148,170,255,.25); backdrop-filter:blur(12px);',
+  confine: true
+};
+
+/* Contenu des infobulles construit en DOM (jamais de HTML à partir des données). */
+function bulleGraphique(titre, lignes) {
+  const racine = el('div', { class: 'bulle-graph' }, el('strong', { class: 'bulle-graph__titre', texte: titre }));
+  for (const [libelle, valeur, couleur] of lignes) {
+    const puce = el('span', { class: 'bulle-graph__puce' });
+    if (couleur) puce.style.background = couleur; else puce.hidden = true;
+    racine.append(el('div', { class: 'bulle-graph__ligne' }, puce, el('span', { texte: libelle }), el('b', { texte: valeur })));
+  }
+  return racine;
+}
+
+function texteRiche(t) { return String(t).replace(/[{}|]/g, ''); }
+
+let carteEnregistree = false;
+function initialiserGraphiques() {
+  if (typeof echarts === 'undefined') return;
+  if (!carteEnregistree) { echarts.registerMap('maroc', MAROC_GEOJSON); carteEnregistree = true; }
+  for (const [cle, noeud] of Object.entries(app.ecran.graph)) {
+    const g = echarts.init(noeud, null, { renderer: 'canvas' });
+    app.graphiques.set(cle, g);
+    if ('ResizeObserver' in window) {
+      const o = new ResizeObserver(() => g.resize());
+      o.observe(noeud);
+      app.observateurs.push(o);
+    }
+  }
+}
+
+function mettreAJourGraphiques(p) {
+  const anim = !animationsReduites();
+  const g = app.graphiques;
+  if (g.has('jauge')) { g.get('jauge').setOption(optionJauge(p, anim)); app.ecran.graph.jauge.setAttribute('aria-label', 'Jauge : taux de recouvrement de ' + format.pct(p.kpi.taux)); }
+  if (g.has('carte')) { g.get('carte').setOption(optionCarte(p, anim), true); app.ecran.graph.carte.setAttribute('aria-label', 'Carte du Maroc : chiffre d\'affaires de ' + p.villes.length + ' villes'); }
+  if (g.has('radar')) {
+    g.get('radar').setOption(p.bu ? optionRadarImpact(p, anim) : optionRadarDso(anim), true);
+    app.ecran.graph.radar.setAttribute('aria-label', p.bu ? 'Radar de l\'indice d\'impact des clients de la BU' : 'Radar de la répartition du DSO par tranche d\'âge');
+  }
+  if (g.has('aire')) { g.get('aire').setOption(optionAire(p, anim), true); app.ecran.graph.aire.setAttribute('aria-label', 'Courbe en aires de la formation du DSO, de ' + format.jours(0) + ' à ' + format.jours(p.kpi.dso)); }
+}
+
+function optionJauge(p, anim) {
+  const b = app.modele.benchmarks;
+  const statut = statutDe.taux(p.kpi.taux, b);
+  const couleur = STATUTS[statut].couleur;
+  const echelle = { type: 'gauge', startAngle: 215, endAngle: -35, min: 0, max: 100, radius: '94%', center: ['50%', '56%'] };
+  return {
+    animation: anim, animationDuration: 1200, animationEasing: 'cubicOut',
+    series: [
+      Object.assign({}, echelle, {
+        progress: { show: true, width: 18, roundCap: true, itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: COULEURS.accent }, { offset: 1, color: couleur }]), shadowBlur: 28, shadowColor: couleur } },
+        axisLine: { roundCap: true, lineStyle: { width: 18, color: [[1, 'rgba(148, 170, 255, 0.12)']] } },
+        pointer: { show: false }, anchor: { show: false }, axisTick: { show: false }, splitLine: { show: false }, axisLabel: { show: false }, title: { show: false },
+        detail: { valueAnimation: anim, offsetCenter: [0, '-2%'], fontSize: 56, fontWeight: 600, fontFamily: POLICE, color: '#FFFFFF', formatter: (v) => NF1.format(v) + NBSP + '%', textShadowColor: couleur, textShadowBlur: 18 },
+        data: [{ value: Math.round(p.kpi.taux * 1000) / 10 }]
+      }),
+      Object.assign({}, echelle, {
+        radius: '100%', silent: true, z: 3,
+        progress: { show: false }, pointer: { show: false }, anchor: { show: false }, title: { show: false }, detail: { show: false },
+        axisTick: { show: false }, splitLine: { show: false }, axisLabel: { show: false },
+        axisLine: { lineStyle: { width: 5, color: [
+          [Math.max(0, b.trRouge - 0.006), 'rgba(0,0,0,0)'], [b.trRouge + 0.006, COULEURS.orange],
+          [Math.max(b.trRouge + 0.006, b.trVert - 0.006), 'rgba(0,0,0,0)'], [Math.min(1, b.trVert + 0.006), COULEURS.vert], [1, 'rgba(0,0,0,0)']
+        ], shadowBlur: 10, shadowColor: 'rgba(255,255,255,0.6)' } },
+        data: []
+      })
+    ]
+  };
+}
+
+function optionCarte(p, anim) {
+  const index = new Map(VILLES.map((v) => [normaliser(v[0]), v]));
+  const caMax = p.villes.reduce((mx, v) => Math.max(mx, v.ca), 1);
+  const avecCa = [];
+  const nomsAvecCa = new Set();
+  for (const v of p.villes) {
+    const coord = index.get(normaliser(v.ville));
+    if (!coord) continue;
+    nomsAvecCa.add(normaliser(v.ville));
+    avecCa.push({ name: v.ville, value: [coord[1], coord[2], v.ca, v.clients.size], label: { position: coord[3] } });
+  }
+  /* Les autres villes du référentiel (sans CA dans ce périmètre) et les repères Tanger → Lagouira */
+  const autres = [];
+  const ajouterAutre = (nom) => {
+    const n = normaliser(nom);
+    if (nomsAvecCa.has(n) || autres.some((a) => normaliser(a.name) === n)) return;
+    const coord = index.get(n);
+    if (coord) autres.push({ name: coord[0], value: [coord[1], coord[2], 0], label: { position: coord[3] } });
+  };
+  for (const v of app.resultats.global.villes) ajouterAutre(v.ville);
+  for (const r of REPERES_CARTE) ajouterAutre(r);
+  const couleur = p.couleur;
+  const taille = (val) => 8 + Math.sqrt(val[2] / caMax) * 22;
+  return {
+    animation: anim,
+    tooltip: Object.assign({}, STYLE_BULLE, {
+      trigger: 'item',
+      formatter: (prm) => (prm.value && prm.value[2] > 0
+        ? bulleGraphique(prm.name, [['CA TTC', format.kmad(prm.value[2]), couleur], ['Clients', String(prm.value[3])]])
+        : bulleGraphique(prm.name, [['CA TTC', 'aucun dans ce périmètre']]))
+    }),
+    geo: {
+      map: 'maroc', roam: false, aspectScale: 0.9, layoutCenter: ['50%', '50%'], layoutSize: '96%', silent: true,
+      itemStyle: {
+        areaColor: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(148, 170, 255, 0.26)' }, { offset: 1, color: 'rgba(0, 10, 46, 0.55)' }] },
+        borderColor: '#B8C6FF', borderWidth: 1.6, shadowColor: 'rgba(148, 170, 255, 0.95)', shadowBlur: 22
+      },
+      emphasis: { disabled: true }
+    },
+    series: [
+      {
+        type: 'scatter', coordinateSystem: 'geo', data: autres, symbolSize: 5, z: 2,
+        itemStyle: { color: 'rgba(255,255,255,0.45)' },
+        label: { show: true, formatter: (x) => texteRiche(x.name), color: 'rgba(255,255,255,0.62)', fontSize: 13, fontFamily: POLICE },
+        labelLayout: { hideOverlap: true }
+      },
+      {
+        type: anim ? 'effectScatter' : 'scatter', coordinateSystem: 'geo', data: avecCa, z: 4,
+        symbolSize: taille,
+        rippleEffect: { brushType: 'stroke', scale: 2.4, period: 5 },
+        itemStyle: { color: couleur, shadowBlur: 18, shadowColor: couleur, borderColor: '#FFFFFF', borderWidth: 1 },
+        label: {
+          show: true, formatter: (x) => '{n|' + texteRiche(x.name) + '} {v|' + format.milliers(x.value[2]) + ' K}',
+          rich: { n: { color: '#FFFFFF', fontSize: 13, fontWeight: 600, fontFamily: POLICE }, v: { color: couleur, fontSize: 13, fontWeight: 700, fontFamily: POLICE } },
+          textShadowColor: 'rgba(0,0,0,0.9)', textShadowBlur: 6, distance: 6
+        },
+        labelLayout: { hideOverlap: true },
+        emphasis: { scale: 1.2 }
+      }
+    ]
+  };
+}
+
+function axeRadar(couleurNom) {
+  return {
+    shape: 'polygon', splitNumber: 4, radius: '64%', center: ['50%', '50%'],
+    axisName: { color: couleurNom || '#FFFFFF', fontSize: 13, fontFamily: POLICE, fontWeight: 500 },
+    splitLine: { lineStyle: { color: 'rgba(148, 170, 255, 0.28)' } },
+    splitArea: { areaStyle: { color: ['rgba(148, 170, 255, 0.02)', 'rgba(148, 170, 255, 0.06)'] } },
+    axisLine: { lineStyle: { color: 'rgba(148, 170, 255, 0.35)' } }
+  };
+}
+const LEGENDE = { bottom: 0, icon: 'roundRect', itemWidth: 14, itemHeight: 8, textStyle: { color: '#FFFFFF', fontFamily: POLICE, fontSize: 13 } };
+
+function optionRadarDso(anim) {
+  const res = app.resultats;
+  const series = [res.global].concat(Array.from(res.perimetres.values()).filter((x) => x.bu));
+  const maxAxe = TRANCHES.map((t, i) => { const m = Math.max(...series.map((s) => s.tranches[i].jours)); return m > 0 ? m * 1.2 : 1; });
+  return {
+    animation: anim, animationDuration: 1000,
+    color: series.map((s) => s.couleur),
+    legend: Object.assign({}, LEGENDE, { data: series.map((s) => (s.bu ? s.bu : 'Global')) }),
+    tooltip: Object.assign({}, STYLE_BULLE, {
+      trigger: 'item',
+      formatter: (prm) => {
+        const s = series[prm.dataIndex];
+        return bulleGraphique((s.bu || 'Global') + ' · DSO ' + format.jours(s.kpi.dso), s.tranches.map((t) => [LIBELLES_TRANCHES[t.tranche], format.jours(t.jours) + ' · ' + format.kmad(t.montant), null]));
+      }
+    }),
+    radar: Object.assign(axeRadar(), { indicator: TRANCHES.map((t, i) => ({ name: LIBELLES_TRANCHES[t] + '\n' + format.jours(res.global.tranches[i].jours), max: maxAxe[i] })) }),
+    series: [{
+      type: 'radar', symbol: 'circle', symbolSize: 6,
+      data: series.map((s, i) => ({
+        name: s.bu || 'Global', value: s.tranches.map((t) => Math.round(t.jours * 10) / 10),
+        lineStyle: { width: i === 0 ? 3 : 2, color: s.couleur, shadowBlur: 14, shadowColor: s.couleur, type: i === 0 ? 'solid' : 'solid' },
+        itemStyle: { color: s.couleur },
+        areaStyle: { color: s.couleur, opacity: i === 0 ? 0.22 : 0.06 }
+      }))
+    }]
+  };
+}
+
+function couperNom(nom) {
+  const mots = String(nom).split(' ');
+  const lignes = [];
+  let courant = '';
+  for (const mot of mots) {
+    if ((courant + ' ' + mot).trim().length > 12 && courant) { lignes.push(courant); courant = mot; } else courant = (courant + ' ' + mot).trim();
+  }
+  if (courant) lignes.push(courant);
+  return lignes.slice(0, 3).join('\n');
+}
+
+function optionRadarImpact(p, anim) {
+  const b = app.modele.benchmarks;
+  const clients = p.clients.slice(0, 8);
+  if (clients.length < 3) {
+    return { title: { text: 'Au moins 3 clients sont nécessaires pour le radar.', left: 'center', top: 'middle', textStyle: { color: '#FFFFFF', fontSize: 13, fontFamily: POLICE } }, series: [] };
+  }
+  const ordre = clients.slice().sort((x, y) => x.nom.localeCompare(y.nom, 'fr'));
+  const max = Math.ceil(Math.max(b.impRouge * 1.5, ...ordre.map((c) => c.impact)) * 1.1 / 5) * 5;
+  return {
+    animation: anim, animationDuration: 1000,
+    legend: Object.assign({}, LEGENDE, { data: ['Indice d\'impact', 'Seuil rouge', 'Seuil orange'] }),
+    tooltip: Object.assign({}, STYLE_BULLE, {
+      trigger: 'item',
+      formatter: (prm) => (prm.seriesIndex === 0 && prm.dataIndex === 0
+        ? bulleGraphique('Indice d\'impact', ordre.map((c) => [c.nom, format.indice(c.impact) + ' · ' + STATUTS[c.statutImpact].mot, STATUTS[c.statutImpact].couleur]))
+        : bulleGraphique(prm.name, [['Valeur', format.indice(prm.value[0])]]))
+    }),
+    radar: Object.assign(axeRadar(), { indicator: ordre.map((c) => ({ name: couperNom(c.nom), max })), radius: '56%', center: ['50%', '48%'] }),
+    series: [{
+      type: 'radar', symbol: 'circle', symbolSize: 7,
+      data: [
+        { name: 'Indice d\'impact', value: ordre.map((c) => Math.round(c.impact * 100) / 100), lineStyle: { width: 3, color: p.couleur, shadowBlur: 16, shadowColor: p.couleur }, itemStyle: { color: p.couleur }, areaStyle: { color: p.couleur, opacity: 0.25 } },
+        { name: 'Seuil rouge', value: ordre.map(() => b.impRouge), symbol: 'none', lineStyle: { width: 1.5, type: 'dashed', color: COULEURS.rouge }, itemStyle: { color: COULEURS.rouge }, areaStyle: { opacity: 0 } },
+        { name: 'Seuil orange', value: ordre.map(() => b.impOrange), symbol: 'none', lineStyle: { width: 1.5, type: 'dashed', color: COULEURS.orange }, itemStyle: { color: COULEURS.orange }, areaStyle: { opacity: 0 } }
+      ]
+    }]
+  };
+}
+
+function optionAire(p, anim) {
+  const res = app.resultats;
+  const b = app.modele.benchmarks;
+  const etiquettes = p.formation.map((x) => format.mois(x.mois));
+  const degrade = (c, a) => new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: c + a }, { offset: 1, color: c + '00' }]);
+  const axe = { axisLabel: { color: 'rgba(255,255,255,0.8)', fontFamily: POLICE, fontSize: 13 }, axisLine: { lineStyle: { color: 'rgba(148,170,255,0.35)' } } };
+  const max = Math.ceil(Math.max(b.dsoCible, p.kpi.dso, res.global.kpi.dso) * 1.15 / 10) * 10;
+  return {
+    animation: anim, animationDuration: 1200,
+    grid: { left: 48, right: 64, top: 36, bottom: 56 },
+    legend: Object.assign({}, LEGENDE, { data: [p.bu, 'Global'] }),
+    tooltip: Object.assign({}, STYLE_BULLE, {
+      trigger: 'axis',
+      formatter: (prms) => {
+        const i = prms[0].dataIndex;
+        const x = p.formation[i]; const gx = res.global.formation[i];
+        return bulleGraphique('Factures de ' + etiquettes[i], [[p.bu + ' (cumul)', format.jours(x.cumul), p.couleur], ['dont ce mois', format.jours(x.jours) + ' · ' + format.kmad(x.solde), null], ['Global (cumul)', format.jours(gx.cumul), '#FFFFFF']]);
+      }
+    }),
+    xAxis: Object.assign({ type: 'category', boundaryGap: false, data: etiquettes }, axe),
+    yAxis: Object.assign({ type: 'value', name: 'jours', max, nameTextStyle: { color: 'rgba(255,255,255,0.8)', fontFamily: POLICE, fontSize: 13 }, splitLine: { lineStyle: { color: 'rgba(148,170,255,0.14)', type: 'dashed' } } }, axe),
+    series: [
+      {
+        name: p.bu, type: 'line', smooth: 0.35, showSymbol: false, symbol: 'circle', symbolSize: 8, z: 3,
+        data: p.formation.map((x) => Math.round(x.cumul * 10) / 10),
+        lineStyle: { width: 3, color: p.couleur, shadowBlur: 16, shadowColor: p.couleur }, itemStyle: { color: p.couleur },
+        areaStyle: { color: degrade(p.couleur, 'AA') },
+        endLabel: { show: true, formatter: (x) => format.jours(x.value), color: p.couleur, fontFamily: POLICE, fontSize: 13, fontWeight: 700 },
+        markLine: { silent: true, symbol: 'none', lineStyle: { color: COULEURS.orange, type: 'dashed', width: 1.5 }, label: { formatter: 'Cible ' + format.joursEntiers(b.dsoCible), color: COULEURS.orange, fontFamily: POLICE, fontSize: 13, position: 'insideStartTop' }, data: [{ yAxis: b.dsoCible }] }
+      },
+      {
+        name: 'Global', type: 'line', smooth: 0.35, showSymbol: false, z: 2,
+        data: res.global.formation.map((x) => Math.round(x.cumul * 10) / 10),
+        lineStyle: { width: 2, color: '#FFFFFF', type: 'dashed', shadowBlur: 10, shadowColor: COULEURS.accent }, itemStyle: { color: '#FFFFFF' },
+        areaStyle: { color: degrade(COULEURS.accent, '33') },
+        endLabel: { show: true, formatter: (x) => format.jours(x.value), color: '#FFFFFF', fontFamily: POLICE, fontSize: 13 }
+      }
+    ]
+  };
+}
+
+/* ==========================================================================
+   7. SYNCHRONISATION EXCEL ↔ APPLICATION
+   ========================================================================== */
+
+const sync = {
+  active: preferences.lireSync(),
+  mode: 'aucun',            /* 'direct' | 'en-ligne' | 'import' | 'aucun' */
+  statut: 'chargement',      /* 'synchronise' | 'pause' | 'lecture' | 'reconnexion' | 'erreur' | 'import' | 'vide' | 'chargement' */
+  raison: '',
+  poignee: null,
+  nomFichier: '',
+  derniereMaj: null,
+  meta: { lastModified: null, size: null },
+  empreinteOctets: null,
+  empreinte: null,
+  minuterie: null,
+  occupe: false,
+  enAttente: false
+};
+
+const estHttp = location.protocol === 'http:' || location.protocol === 'https:';
+const estLocal = estHttp && /^(localhost|127\.0\.0\.1|\[::1\]|.*\.localhost)$/i.test(location.hostname);
+const supporteDirect = 'showOpenFilePicker' in window;
+const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function intervalleMode() {
+  if (sync.mode === 'direct') return REGLAGES_SYNC.direct;
+  if (sync.mode === 'en-ligne') return estLocal ? REGLAGES_SYNC.local : REGLAGES_SYNC.enLigne;
+  return 0;
+}
+
+function planifier(delai) {
+  clearTimeout(sync.minuterie);
+  sync.minuterie = null;
+  if (!sync.active || (sync.mode !== 'direct' && sync.mode !== 'en-ligne')) return;
+  sync.minuterie = setTimeout(verifierMaintenant, delai === undefined ? intervalleMode() : delai);
+}
+
+async function verifierMaintenant() {
+  if (sync.occupe) { sync.enAttente = true; return; }
+  if (!sync.active) return;
+  sync.occupe = true;
+  try {
+    if (sync.mode === 'direct') await verifierDirect(false);
+    else if (sync.mode === 'en-ligne') await verifierEnLigne(false);
+  } finally {
+    sync.occupe = false;
+    if (sync.enAttente) { sync.enAttente = false; planifier(50); } else planifier();
+  }
+}
+
+/* Mode A · Direct : relit le fichier toutes les 2 s et compare sa date et sa taille. */
+async function verifierDirect(force) {
+  const h = sync.poignee;
+  if (!h) return;
+  let f1;
+  try { f1 = await h.getFile(); } catch (e) { gererErreurAcces(e); return; }
+  const change = force || f1.lastModified !== sync.meta.lastModified || f1.size !== sync.meta.size;
+  if (!change) { if (sync.statut !== 'erreur') definirStatut('synchronise'); return; }
+  definirStatut('lecture');
+  await attendre(REGLAGES_SYNC.stabilite);
+  let f2;
+  try { f2 = await h.getFile(); } catch (e) { gererErreurAcces(e); return; }
+  if (f2.lastModified !== f1.lastModified || f2.size !== f1.size) { planifier(REGLAGES_SYNC.stabilite); return; }
+  let derniereErreur = null;
+  for (let essai = 0; essai <= REGLAGES_SYNC.essais; essai++) {
+    try {
+      const fichier = essai === 0 ? f2 : await h.getFile();
+      if (fichier.size > LIMITES.tailleMax) throw new ErreurUtilisateur('Fichier refusé : il dépasse la taille maximale de 10 Mo.');
+      const octets = await fichier.arrayBuffer();
+      const ok = await traiterOctets(octets, fichier.name);
+      sync.meta = { lastModified: fichier.lastModified, size: fichier.size };
+      if (ok) definirStatut('synchronise');
+      return;
+    } catch (e) {
+      if (e && (e.name === 'NotFoundError' || e.name === 'NotAllowedError' || e.name === 'SecurityError')) { gererErreurAcces(e); return; }
+      derniereErreur = e;
+      if (e instanceof ErreurUtilisateur && /dépasse|refusé|vrai classeur/.test(e.message)) break;
+      if (essai < REGLAGES_SYNC.essais) await attendre(REGLAGES_SYNC.delaiEssai);
+    }
+  }
+  sync.meta = { lastModified: f2.lastModified, size: f2.size };
+  signalerFichierIllisible(derniereErreur);
+}
+
+function gererErreurAcces(e) {
+  const nom = e && e.name;
+  if (nom === 'NotFoundError') definirStatut('reconnexion', 'Le fichier a été déplacé, renommé ou supprimé.');
+  else if (nom === 'NotAllowedError' || nom === 'SecurityError') definirStatut('reconnexion', 'L\'autorisation de lecture doit être renouvelée.');
+  else definirStatut('reconnexion', 'Le fichier n\'est plus accessible.');
+}
+
+function signalerFichierIllisible(e) {
+  const raison = e instanceof ErreurUtilisateur ? e.message : 'Le fichier est en cours d\'enregistrement ou endommagé.';
+  if (app.resultats) {
+    definirStatut('erreur', raison);
+    toast('erreur', 'Fichier illisible : dernières données conservées', raison);
+  } else {
+    app.etatEcran = 'erreur';
+    app.messageErreur = raison;
+    definirStatut('erreur', raison);
+    construireEcran();
+  }
+}
+
+/* Mode B · En ligne : relit donnees.xlsx (3 s en local, 60 s en ligne). */
+async function telechargerDonnees() {
+  const reponse = await fetch(REGLAGES_SYNC.fichierEnLigne, { cache: 'no-cache', credentials: 'same-origin', redirect: 'error' });
+  if (!reponse.ok) { const err = new Error('absent'); err.name = reponse.status === 404 ? 'NotFoundError' : 'NetworkError'; throw err; }
+  const longueur = Number(reponse.headers.get('content-length') || 0);
+  if (longueur > LIMITES.tailleMax) throw new ErreurUtilisateur('Fichier refusé : il dépasse la taille maximale de 10 Mo.');
+  const octets = await reponse.arrayBuffer();
+  if (octets.byteLength > LIMITES.tailleMax) throw new ErreurUtilisateur('Fichier refusé : il dépasse la taille maximale de 10 Mo.');
+  return octets;
+}
+
+async function verifierEnLigne(force) {
+  let o1;
+  try { o1 = await telechargerDonnees(); } catch (e) {
+    if (e instanceof ErreurUtilisateur) { signalerFichierIllisible(e); return; }
+    if (app.resultats) definirStatut('erreur', e.name === 'NotFoundError' ? 'Le fichier donnees.xlsx est introuvable à côté de la page.' : 'Le fichier donnees.xlsx n\'a pas pu être relu.');
+    return;
+  }
+  const h1 = await empreinteSha256(o1);
+  if (!force && h1 === sync.empreinteOctets) { if (sync.statut !== 'erreur') definirStatut('synchronise'); return; }
+  definirStatut('lecture');
+  await attendre(REGLAGES_SYNC.stabilite);
+  let o2;
+  try { o2 = await telechargerDonnees(); } catch (e) { return; }
+  const h2 = await empreinteSha256(o2);
+  if (h2 !== h1) { planifier(REGLAGES_SYNC.stabilite); return; }
+  let derniereErreur = null;
+  for (let essai = 0; essai <= REGLAGES_SYNC.essais; essai++) {
+    try {
+      const octets = essai === 0 ? o2 : await telechargerDonnees();
+      const ok = await traiterOctets(octets, REGLAGES_SYNC.fichierEnLigne);
+      sync.empreinteOctets = h2;
+      if (ok) definirStatut('synchronise');
+      return;
+    } catch (e) {
+      derniereErreur = e;
+      if (e instanceof ErreurUtilisateur && /dépasse|refusé|vrai classeur/.test(e.message)) break;
+      if (essai < REGLAGES_SYNC.essais) await attendre(REGLAGES_SYNC.delaiEssai);
+    }
+  }
+  sync.empreinteOctets = h2;
+  signalerFichierIllisible(derniereErreur);
+}
+
+/* Lecture, validation complète, empreinte : la nouvelle version ne remplace l'ancienne qu'une fois validée. */
+async function traiterOctets(octets, nomFichier) {
+  const classeur = lireClasseur(octets, nomFichier);
+  let resultat;
+  try {
+    resultat = construireModele(classeur);
+  } catch (e) {
+    if (!(e instanceof ErreurUtilisateur)) throw new ErreurUtilisateur('Structure du fichier non reconnue.');
+    if (app.resultats) {
+      definirStatut('erreur', e.message);
+      toast('erreur', 'Alerte sur le fichier : dernières données conservées', e.message, 12000);
+    } else {
+      app.etatEcran = 'erreur';
+      app.messageErreur = e.message;
+      definirStatut('erreur', e.message);
+      construireEcran();
+    }
+    return false;
+  }
+  const empreinte = await empreinteSha256(canoniser(resultat.modele));
+  sync.nomFichier = nomFichier;
+  if (empreinte === sync.empreinte && app.resultats) { return true; }
+  const ancien = app.modele;
+  appliquerModele(resultat.modele, resultat.avertissements);
+  sync.empreinte = empreinte;
+  sync.derniereMaj = new Date();
+  if (ancien) {
+    const d = comparerModeles(ancien, resultat.modele);
+    const morceaux = [];
+    if (d.modifiees) morceaux.push(d.modifiees + (d.modifiees > 1 ? ' lignes modifiées' : ' ligne modifiée'));
+    if (d.ajoutees) morceaux.push(d.ajoutees + (d.ajoutees > 1 ? ' ajoutées' : ' ajoutée'));
+    if (d.supprimees) morceaux.push(d.supprimees + (d.supprimees > 1 ? ' supprimées' : ' supprimée'));
+    if (d.parametres) morceaux.push('paramètres ou référentiel modifiés');
+    toast('succes', 'Données mises à jour à ' + format.heure(sync.derniereMaj) + (morceaux.length ? ' : ' + morceaux.join(', ') : ''), null);
+  } else {
+    toast('succes', 'Données chargées', NF0.format(resultat.modele.factures.length) + ' factures · ' + resultat.modele.referentiel.size + ' clients · clôture au ' + format.date(resultat.modele.cloture) + '.');
+  }
+  if (resultat.avertissements.length) toast('attention', 'Points à vérifier dans le fichier', resultat.avertissements.join(' '), 12000);
+  return true;
+}
+
+/* Remplace les données affichées par la version validée, sans clignotement. */
+function appliquerModele(modele, avertissements) {
+  const premiere = !app.resultats;
+  const anciennesVues = listeVues().map((v) => v.id).join('|');
+  app.modele = modele;
+  app.avertissements = avertissements;
+  app.resultats = calculerTout(modele);
+  app.etatEcran = 'ok';
+  const nouvellesVues = listeVues().map((v) => v.id).join('|');
+  if (premiere || anciennesVues !== nouvellesVues) construireNavigation();
+  const voulue = premiere ? (location.hash || '#global').slice(1) : app.vue;
+  const cible = app.resultats.perimetres.has(voulue) ? voulue : 'global';
+  if (premiere || !app.ecran || cible !== app.vue) {
+    app.vue = cible;
+    marquerVueActive();
+    construireEcran();
+  } else {
+    remplirEcran(true);
+  }
+}
+
+/* ---------- Le panneau de synchronisation ---------- */
+const ETATS_PASTILLE = {
+  synchronise: { classe: 'vert', mot: 'Synchronisé' },
+  import: { classe: 'vert-fixe', mot: 'Importé' },
+  pause: { classe: 'gris', mot: 'En pause' },
+  lecture: { classe: 'bleu', mot: 'Lecture en cours…' },
+  reconnexion: { classe: 'orange', mot: 'Reconnexion nécessaire' },
+  erreur: { classe: 'rouge', mot: 'Fichier illisible : dernières données conservées' },
+  vide: { classe: 'gris', mot: 'Aucun fichier connecté' },
+  chargement: { classe: 'bleu', mot: 'Lecture en cours…' }
+};
+const LIBELLES_MODE = { direct: 'direct', 'en-ligne': 'en ligne', import: 'import', aucun: '—' };
+
+function definirStatut(statut, raison) {
+  if (!sync.active && (statut === 'synchronise' || statut === 'lecture') && (sync.mode === 'direct' || sync.mode === 'en-ligne')) statut = 'pause';
+  sync.statut = statut;
+  sync.raison = raison || '';
+  rafraichirPanneau();
+}
+
+function texteStatut() {
+  const e = ETATS_PASTILLE[sync.statut] || ETATS_PASTILLE.vide;
+  if ((sync.statut === 'synchronise' || sync.statut === 'import') && sync.derniereMaj) return e.mot + ' · mis à jour ' + format.depuis(sync.derniereMaj);
+  return e.mot;
+}
+
+function rafraichirPanneau() {
+  const e = ETATS_PASTILLE[sync.statut] || ETATS_PASTILLE.vide;
+  const texte = texteStatut();
+  $$('[data-sync="pastille"]').forEach((n) => { n.className = 'pastille pastille--' + e.classe; });
+  $$('[data-sync="texte"]').forEach((n) => { n.textContent = texte; });
+  $$('[data-sync="raison"]').forEach((n) => { n.textContent = sync.raison; n.hidden = !sync.raison || sync.statut === 'synchronise'; });
+  $$('[data-sync="fichier"]').forEach((n) => { n.textContent = sync.nomFichier || 'aucun'; });
+  $$('[data-sync="heure"]').forEach((n) => { n.textContent = sync.derniereMaj ? format.heure(sync.derniereMaj) : '—'; });
+  $$('[data-sync="mode"]').forEach((n) => { n.textContent = LIBELLES_MODE[sync.mode] || '—'; });
+  $$('[data-sync="reconnecter"]').forEach((n) => { n.hidden = sync.statut !== 'reconnexion'; });
+  $$('[data-sync="interrupteur"]').forEach((n) => { n.setAttribute('aria-checked', sync.active ? 'true' : 'false'); });
+  const infobulle = 'Synchronisation : ' + texte + (sync.raison ? ' · ' + sync.raison : '') + ' · Fichier : ' + (sync.nomFichier || 'aucun') + ' · Mode : ' + (LIBELLES_MODE[sync.mode] || '—') + (sync.mode === 'en-ligne' && !estLocal ? ' · GitHub peut mettre jusqu\'à 10 minutes pour publier une nouvelle version du fichier.' : '');
+  $$('[data-sync="icone"]').forEach((n) => { n.setAttribute('aria-label', infobulle); n.setAttribute('title', infobulle); });
+  $$('[data-sync="mode-info"]').forEach((n) => {
+    let t = '';
+    if (sync.mode === 'en-ligne') t = estLocal ? 'Relecture de donnees.xlsx toutes les 3 s.' : 'Relecture de donnees.xlsx toutes les 60 s. GitHub peut mettre jusqu\'à 10 minutes pour publier une nouvelle version du fichier.';
+    else if (sync.mode === 'direct') t = 'Suivi du fichier toutes les 2 s, en lecture seule.';
+    else if (sync.mode === 'import' || !supporteDirect) t = 'Le suivi en direct fonctionne avec Chrome ou Edge sur ordinateur. Ici, importez à nouveau le fichier après chaque modification.';
+    n.textContent = t;
+    n.hidden = !t;
+  });
+  $$('[data-sync="connecter"]').forEach((n) => { n.hidden = !supporteDirect; });
+}
+
+function basculerSynchronisation() {
+  sync.active = !sync.active;
+  preferences.ecrireSync(sync.active);
+  if (!sync.active) {
+    clearTimeout(sync.minuterie);
+    if (sync.mode === 'direct' || sync.mode === 'en-ligne') definirStatut('pause');
+    else rafraichirPanneau();
+    toast('info', 'Synchronisation désactivée', 'Les données affichées restent figées.');
+  } else {
+    toast('info', 'Synchronisation activée', 'Vérification immédiate du fichier.');
+    if (sync.mode === 'direct' || sync.mode === 'en-ligne') { definirStatut('lecture'); verifierMaintenant(); }
+    else rafraichirPanneau();
+  }
+}
+
+/* ---------- Connexion, import, dépôt ---------- */
+const OPTIONS_SELECTEUR = {
+  multiple: false, excludeAcceptAllOption: false,
+  types: [{ description: 'Classeurs Excel', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'], 'application/vnd.ms-excel.sheet.macroEnabled.12': ['.xlsm'], 'application/vnd.ms-excel': ['.xls'], 'text/csv': ['.csv'] } }]
+};
+
+async function connecterFichier() {
+  if (!supporteDirect) {
+    toast('info', 'Suivi en direct indisponible ici', 'Le suivi en direct fonctionne avec Chrome ou Edge sur ordinateur. Ici, importez à nouveau le fichier après chaque modification.');
+    ouvrirImport();
+    return;
+  }
+  let poignees;
+  try { poignees = await window.showOpenFilePicker(OPTIONS_SELECTEUR); } catch (e) { return; }
+  const h = poignees && poignees[0];
+  if (!h) return;
+  await brancherPoignee(h);
+}
+
+async function brancherPoignee(h) {
+  try { controlerFichier(h.name); } catch (e) { toast('erreur', 'Fichier refusé', e.message); return; }
+  clearTimeout(sync.minuterie);
+  sync.poignee = h;
+  sync.mode = 'direct';
+  sync.nomFichier = h.name;
+  sync.meta = { lastModified: null, size: null };
+  await coffre.ecrire('fichier', h);
+  definirStatut('lecture');
+  sync.occupe = true;
+  try { await verifierDirect(true); } finally { sync.occupe = false; }
+  planifier();
+}
+
+async function reconnecter() {
+  const h = sync.poignee;
+  if (!h || typeof h.requestPermission !== 'function') { connecterFichier(); return; }
+  try {
+    const autorisation = await h.requestPermission({ mode: 'read' });
+    if (autorisation !== 'granted') { toast('attention', 'Autorisation refusée', 'Cliquez sur « Reconnecter » et acceptez la lecture du fichier.'); return; }
+    await h.getFile();
+    await brancherPoignee(h);
+    toast('succes', 'Fichier reconnecté', 'Le suivi en direct reprend.');
+  } catch (e) {
+    toast('attention', 'Fichier introuvable', 'Choisissez à nouveau votre fichier Excel.');
+    connecterFichier();
+  }
+}
+
+function ouvrirImport() {
+  const entree = $('#entree-fichier');
+  entree.value = '';
+  entree.click();
+}
+
+async function importerFichier(fichier) {
+  if (!fichier) return;
+  try {
+    controlerFichier(fichier.name, fichier.size);
+    clearTimeout(sync.minuterie);
+    const octets = await fichier.arrayBuffer();
+    definirStatut('lecture');
+    const avant = sync.mode;
+    sync.mode = 'import';
+    const ok = await traiterOctets(octets, fichier.name);
+    if (ok) { sync.derniereMaj = sync.derniereMaj || new Date(); definirStatut('import'); } else { sync.mode = avant === 'aucun' ? 'import' : avant; rafraichirPanneau(); }
+  } catch (e) {
+    const message = e instanceof ErreurUtilisateur ? e.message : 'Le fichier n\'a pas pu être lu.';
+    toast('erreur', 'Fichier refusé', message);
+    if (!app.resultats) { app.etatEcran = 'vide'; definirStatut('vide'); construireEcran(); } else rafraichirPanneau();
+  }
+}
+
+function brancherDepot() {
+  const voile = $('#depot');
+  let compteur = 0;
+  window.addEventListener('dragenter', (e) => { if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes('Files')) return; e.preventDefault(); compteur++; voile.hidden = false; });
+  window.addEventListener('dragleave', () => { compteur = Math.max(0, compteur - 1); if (compteur === 0) voile.hidden = true; });
+  window.addEventListener('dragover', (e) => { e.preventDefault(); });
+  window.addEventListener('drop', (e) => {
+    e.preventDefault();
+    compteur = 0; voile.hidden = true;
+    const dt = e.dataTransfer;
+    if (!dt) return;
+    const fichier = dt.files && dt.files[0];
+    const element = dt.items && dt.items[0];
+    const promesse = element && element.kind === 'file' && typeof element.getAsFileSystemHandle === 'function' ? element.getAsFileSystemHandle() : null;
+    (async () => {
+      if (promesse) {
+        try {
+          const h = await promesse;
+          if (h && h.kind === 'file') { await brancherPoignee(h); return; }
+        } catch (err) { /* repli sur l'import simple */ }
+      }
+      importerFichier(fichier);
+    })();
+  });
+}
+
+async function effacerDonnees() {
+  const ok = await confirmer('Effacer mes données ?', 'La connexion au fichier et la préférence de synchronisation seront supprimées de ce navigateur. Votre fichier Excel n\'est pas modifié.', 'Effacer');
+  if (!ok) return;
+  clearTimeout(sync.minuterie);
+  await coffre.effacer();
+  preferences.effacer();
+  Object.assign(sync, { active: true, mode: 'aucun', poignee: null, nomFichier: '', derniereMaj: null, meta: { lastModified: null, size: null }, empreinteOctets: null, empreinte: null });
+  app.modele = null; app.resultats = null; app.etatEcran = 'vide'; app.vue = 'global';
+  construireNavigation();
+  construireEcran();
+  definirStatut('vide');
+  toast('succes', 'Données effacées', 'Plus rien n\'est enregistré dans ce navigateur.');
+}
+
+/* Démarrage : fichier déjà connecté, sinon donnees.xlsx à côté de la page, sinon écran « Connecter ». */
+async function chargerAuDemarrage() {
+  const h = await coffre.lire('fichier');
+  if (h && typeof h.queryPermission === 'function') {
+    sync.poignee = h;
+    sync.nomFichier = h.name;
+    let autorisation = 'prompt';
+    try { autorisation = await h.queryPermission({ mode: 'read' }); } catch (e) { autorisation = 'prompt'; }
+    if (autorisation === 'granted') {
+      sync.mode = 'direct';
+      sync.occupe = true;
+      try { await verifierDirect(true); } finally { sync.occupe = false; }
+      planifier();
+      return;
+    }
+    definirStatut('reconnexion', 'Cliquez sur « Reconnecter » pour reprendre le suivi de ' + h.name + '.');
+  }
+  if (estHttp) {
+    try {
+      const octets = await telechargerDonnees();
+      sync.mode = 'en-ligne';
+      sync.empreinteOctets = await empreinteSha256(octets);
+      const ok = await traiterOctets(octets, REGLAGES_SYNC.fichierEnLigne);
+      if (sync.poignee) definirStatut('reconnexion', 'Données en ligne affichées. Cliquez sur « Reconnecter » pour reprendre le suivi de ' + sync.poignee.name + '.');
+      else if (ok) definirStatut(sync.active ? 'synchronise' : 'pause');
+      planifier();
+      return;
+    } catch (e) {
+      if (e instanceof ErreurUtilisateur) { signalerFichierIllisible(e); return; }
+    }
+  }
+  if (!app.resultats) {
+    app.etatEcran = 'vide';
+    if (!sync.poignee) definirStatut('vide');
+    construireEcran();
+  }
+}
+
+/* ==========================================================================
+   8. FOND ÉTOILÉ (WebGL natif, reprise fidèle de la scène « Starfield Close »)
+   ========================================================================== */
+
+const FOND = Object.freeze({
+  bgColor: '#0a0a24', flameColor: '#aee9ff', flameColor2: '#c79bff', flameAmt: 0,
+  colorA: '#aef6cf', colorB: '#5fe6a0', colorC: '#eafff2',
+  opacity: 2, pointSize: 37, brightness: 1.5, drift: 0, twinkle: 1, spin: 0.02,
+  repelRadius: 3.5, repelStrength: 1.1, scrollPush: 11.7, scrollDrift: 4, scrollSpin: 0.1, parallax: 1.2,
+  count: 4200, depth: 30, fov: 45, near: 0.1, far: 80
+});
+
+const VS_ETOILES = [
+  'precision highp float;',
+  'uniform mat4 modelMatrix; uniform mat4 viewMatrix; uniform mat4 projectionMatrix;',
+  'attribute vec3 position;',
+  'uniform float uTime; uniform float uSize; uniform float uDrift; uniform float uDepth; uniform float uTwinkle;',
+  'uniform vec3 uCursor; uniform float uRepelRadius; uniform float uRepelStrength; uniform float uActivity;',
+  'uniform vec3 uColorA; uniform vec3 uColorB; uniform vec3 uColorC;',
+  'attribute float aScale; attribute float aPhase; attribute float aPalette; attribute float aBright;',
+  'varying vec3 vColor; varying float vTwinkle;',
+  'void main() {',
+  '  vec3 pos = position;',
+  '  pos.z = mod(pos.z + uDrift + (uDepth * 0.5), uDepth) - (uDepth * 0.5);',
+  '  float tw = sin(uTime * 1.6 + aPhase * 6.2831);',
+  '  vTwinkle = (1.0 - uTwinkle) + uTwinkle * (0.55 + 0.45 * tw);',
+  '  vec4 modelPosition = modelMatrix * vec4(pos, 1.0);',
+  '  vec3 toParticle = modelPosition.xyz - uCursor;',
+  '  float dist = length(toParticle);',
+  '  float falloff = smoothstep(uRepelRadius, 0.0, dist);',
+  '  modelPosition.xyz += normalize(toParticle + vec3(0.0001)) * falloff * uRepelStrength * uActivity;',
+  '  vec4 viewPosition = viewMatrix * modelPosition;',
+  '  gl_Position = projectionMatrix * viewPosition;',
+  '  gl_PointSize = uSize * aScale;',
+  '  gl_PointSize *= (1.0 / -viewPosition.z);',
+  '  vec3 base = aPalette < 0.5 ? uColorA : (aPalette < 1.5 ? uColorB : uColorC);',
+  '  vColor = base * aBright;',
+  '}'
+].join('\n');
+
+const FS_ETOILES = [
+  'precision mediump float;',
+  'uniform float uOpacity; uniform float uBrightness;',
+  'varying vec3 vColor; varying float vTwinkle;',
+  'void main() {',
+  '  vec2 uv = gl_PointCoord - 0.5;',
+  '  float d = length(uv);',
+  '  if (d > 0.5) discard;',
+  '  float strength = pow(1.0 - d * 2.0, 4.0);',
+  '  vec3 color = mix(vec3(0.0), vColor, strength);',
+  '  gl_FragColor = vec4(color * uBrightness, strength * uOpacity * vTwinkle);',
+  '}'
+].join('\n');
+
+const VS_FOND = 'attribute vec2 aPos; varying vec2 vUv; void main(){ vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }';
+const FS_FOND = [
+  'precision mediump float;',
+  'uniform float iTime; uniform vec3 uBg; uniform vec3 uFlameA; uniform vec3 uFlameB; uniform float uFlameAmt;',
+  'varying vec2 vUv;',
+  'vec3 warp3d(vec3 pos, float t){ float curv=.8,a=1.9,b=0.7; pos*=2.;',
+  '  pos.x+=curv*sin(t+a*pos.y)+t*b; pos.y+=curv*cos(t+a*pos.x);',
+  '  pos.y+=curv*sin(t+a*pos.z)+t*b; pos.z+=curv*cos(t+a*pos.y);',
+  '  pos.z+=curv*sin(t+a*pos.x)+t*b; pos.x+=curv*cos(t+a*pos.z);',
+  '  return 0.5+0.5*cos(pos.xyz+vec3(1,2,4)); }',
+  'void main(){',
+  '  vec2 uv = 2.*vUv - 1.;',
+  '  vec3 flame = vec3(0.0);',
+  '  if (uFlameAmt > 0.0) {',
+  '    vec3 w = pow(warp3d(vec3(uv.x, sin(uv.y), uv.y), iTime*1.5), vec3(1.5));',
+  '    flame = 1.5*uFlameA*w.x; flame*=w.y; flame += uFlameB*w.z;',
+  '    flame *= smoothstep(0.25, 1., abs(uv.y));',
+  '    float md = smoothstep(-0.7, 1., -uv.y*uv.x); flame *= md*md;',
+  '  }',
+  '  vec3 bg = uBg * (1.0 - 0.4 * length(uv));',
+  '  gl_FragColor = vec4(bg + flame*uFlameAmt, 1.);',
+  '}'
+].join('\n');
+
+function hexVersVec3(hex) { const n = parseInt(hex.slice(1), 16); return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; }
+
+/* Petites fonctions de matrices 4×4 (ordre colonnes, comme WebGL). */
+function matPerspective(fovDeg, aspect, near, far) {
+  const f = 1 / Math.tan((fovDeg * Math.PI) / 360);
+  const nf = 1 / (near - far);
+  return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0]);
+}
+function soustraire(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+function produitVectoriel(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+function normer(a) { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+function matVue(oeil, cible) {
+  const z = normer(soustraire(oeil, cible));
+  const x = normer(produitVectoriel([0, 1, 0], z));
+  const y = produitVectoriel(z, x);
+  return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0,
+    -(x[0] * oeil[0] + x[1] * oeil[1] + x[2] * oeil[2]), -(y[0] * oeil[0] + y[1] * oeil[1] + y[2] * oeil[2]), -(z[0] * oeil[0] + z[1] * oeil[1] + z[2] * oeil[2]), 1]);
+}
+function matRotationZ(a) { const c = Math.cos(a); const s = Math.sin(a); return new Float32Array([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); }
+
+function demarrerFond() {
+  const canvas = $('#fond');
+  let gl = null;
+  try { gl = canvas.getContext('webgl', { antialias: true, alpha: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'low-power' }); } catch (e) { gl = null; }
+  if (!gl) { canvas.hidden = true; return; }
+
+  const compiler = (type, source) => { const s = gl.createShader(type); gl.shaderSource(s, source); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
+  const programme = (vs, fs) => {
+    const v = compiler(gl.VERTEX_SHADER, vs); const f = compiler(gl.FRAGMENT_SHADER, fs);
+    if (!v || !f) return null;
+    const p = gl.createProgram(); gl.attachShader(p, v); gl.attachShader(p, f); gl.linkProgram(p);
+    return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null;
+  };
+  const pEtoiles = programme(VS_ETOILES, FS_ETOILES);
+  const pFond = programme(VS_FOND, FS_FOND);
+  if (!pEtoiles || !pFond) { canvas.hidden = true; return; }
+
+  /* Géométrie : un nuage de 4 200 points */
+  const n = FOND.count;
+  const positions = new Float32Array(n * 3); const palette = new Float32Array(n); const eclat = new Float32Array(n); const tailles = new Float32Array(n); const phases = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const i3 = i * 3;
+    positions[i3] = (Math.random() - 0.5) * 24;
+    positions[i3 + 1] = (Math.random() - 0.5) * 16;
+    positions[i3 + 2] = (Math.random() - 0.5) * 30;
+    palette[i] = Math.floor(Math.random() * 3);
+    eclat[i] = 0.7 + Math.random() * 0.6;
+    tailles[i] = 0.5 + Math.pow(Math.random(), 1.4) * 2.5;
+    phases[i] = Math.random();
+  }
+  const tampon = (donnees) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, donnees, gl.STATIC_DRAW); return b; };
+  const attributs = [['position', tampon(positions), 3], ['aScale', tampon(tailles), 1], ['aPhase', tampon(phases), 1], ['aPalette', tampon(palette), 1], ['aBright', tampon(eclat), 1]]
+    .map(([nom, b, taille]) => ({ loc: gl.getAttribLocation(pEtoiles, nom), b, taille }));
+  const tamponFond = tampon(new Float32Array([-1, -1, 3, -1, -1, 3]));
+  const locFond = gl.getAttribLocation(pFond, 'aPos');
+
+  const u = (p, nom) => gl.getUniformLocation(p, nom);
+  const U = {};
+  ['modelMatrix', 'viewMatrix', 'projectionMatrix', 'uTime', 'uSize', 'uDrift', 'uDepth', 'uTwinkle', 'uCursor', 'uRepelRadius', 'uRepelStrength', 'uActivity', 'uColorA', 'uColorB', 'uColorC', 'uOpacity', 'uBrightness'].forEach((k) => { U[k] = u(pEtoiles, k); });
+  const UF = {};
+  ['iTime', 'uBg', 'uFlameA', 'uFlameB', 'uFlameAmt'].forEach((k) => { UF[k] = u(pFond, k); });
+
+  gl.useProgram(pEtoiles);
+  gl.uniform1f(U.uSize, FOND.pointSize); gl.uniform1f(U.uDepth, FOND.depth); gl.uniform1f(U.uTwinkle, FOND.twinkle);
+  gl.uniform1f(U.uRepelRadius, FOND.repelRadius); gl.uniform1f(U.uRepelStrength, FOND.repelStrength); gl.uniform1f(U.uBrightness, FOND.brightness);
+  gl.uniform3fv(U.uColorA, hexVersVec3(FOND.colorA)); gl.uniform3fv(U.uColorB, hexVersVec3(FOND.colorB)); gl.uniform3fv(U.uColorC, hexVersVec3(FOND.colorC));
+  gl.useProgram(pFond);
+  gl.uniform3fv(UF.uBg, hexVersVec3(FOND.bgColor)); gl.uniform3fv(UF.uFlameA, hexVersVec3(FOND.flameColor)); gl.uniform3fv(UF.uFlameB, hexVersVec3(FOND.flameColor2)); gl.uniform1f(UF.uFlameAmt, FOND.flameAmt);
+
+  /* État d'animation */
+  const etat = { derive: 0, rotation: 0, t0: performance.now() / 1000, apparition: performance.now(), scrollCible: 0, scrollLisse: 0, scrollCourant: 0, souris: { x: 0, y: 0 }, sourisLisse: { x: 0, y: 0 }, camera: [0, 0, 5], visee: [0, 0, -10], aspect: 1, projection: null, boucle: 0 };
+  const pointeur = { x: 0, y: 0, actif: false, dernier: 0, monde: [0, 0, 0], activite: 0 };
+
+  const redimensionner = () => {
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const l = Math.max(1, Math.floor(window.innerWidth * ratio)); const h = Math.max(1, Math.floor(window.innerHeight * ratio));
+    if (canvas.width !== l || canvas.height !== h) { canvas.width = l; canvas.height = h; }
+    gl.viewport(0, 0, l, h);
+    etat.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+    etat.projection = matPerspective(FOND.fov, etat.aspect, FOND.near, FOND.far);
+    lireDefilement();
+  };
+  const lireDefilement = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    etat.scrollCible = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+  };
+
+  window.addEventListener('mousemove', (e) => {
+    pointeur.x = (e.clientX / window.innerWidth) * 2 - 1;
+    pointeur.y = -((e.clientY / window.innerHeight) * 2 - 1);
+    pointeur.actif = true; pointeur.dernier = performance.now();
+    etat.souris.x = pointeur.x; etat.souris.y = pointeur.y;
+  }, { passive: true });
+  document.addEventListener('mouseout', (e) => { if (!e.relatedTarget) pointeur.actif = false; });
+  window.addEventListener('scroll', lireDefilement, { passive: true });
+  window.addEventListener('resize', () => { redimensionner(); if (animationsReduites()) dessiner(performance.now()); });
+
+  const majPointeur = () => {
+    let cible = [0, 0, 0];
+    if (pointeur.actif) {
+      const avant = normer(soustraire(etat.visee, etat.camera));
+      const droite = normer(produitVectoriel(avant, [0, 1, 0]));
+      const haut = produitVectoriel(droite, avant);
+      const t = Math.tan((FOND.fov * Math.PI) / 360);
+      const dir = normer([
+        avant[0] + droite[0] * pointeur.x * t * etat.aspect + haut[0] * pointeur.y * t,
+        avant[1] + droite[1] * pointeur.x * t * etat.aspect + haut[1] * pointeur.y * t,
+        avant[2] + droite[2] * pointeur.x * t * etat.aspect + haut[2] * pointeur.y * t]);
+      if (Math.abs(dir[2]) > 1e-4) {
+        const k = -etat.camera[2] / dir[2];
+        if (k > 0 && Number.isFinite(k)) cible = [etat.camera[0] + dir[0] * k, etat.camera[1] + dir[1] * k, 0];
+      }
+    }
+    for (let i = 0; i < 3; i++) pointeur.monde[i] += (cible[i] - pointeur.monde[i]) * 0.12;
+    const inactif = (performance.now() - pointeur.dernier) / 1000;
+    const voulu = pointeur.actif && inactif < 3 ? 1 : 0;
+    pointeur.activite += (voulu - pointeur.activite) * 0.06;
+  };
+
+  const dessiner = (maintenant) => {
+    const reduit = animationsReduites();
+    const t = maintenant / 1000;
+    const dt = Math.min(0.05, t - etat.t0); etat.t0 = t;
+    if (!reduit) {
+      etat.scrollLisse += (etat.scrollCible - etat.scrollLisse) * 0.10;
+      etat.scrollCourant += (etat.scrollLisse - etat.scrollCourant) * 0.06;
+      etat.sourisLisse.x += (etat.souris.x - etat.sourisLisse.x) * 0.06;
+      etat.sourisLisse.y += (etat.souris.y - etat.sourisLisse.y) * 0.06;
+      majPointeur();
+    }
+    const defil = reduit ? 0 : etat.scrollCourant;
+    const s = reduit ? { x: 0, y: 0 } : etat.sourisLisse;
+    etat.derive += dt * (FOND.drift + defil * FOND.scrollDrift);
+    etat.camera = [s.x * FOND.parallax, s.y * FOND.parallax, 5 - defil * FOND.scrollPush];
+    etat.visee = [s.x * FOND.parallax, s.y * FOND.parallax, -10];
+    if (!reduit) etat.rotation += dt * (FOND.spin + defil * FOND.scrollSpin);
+    const fondu = reduit ? 1 : Math.min(1, Math.max(0, (maintenant - etat.apparition - 300) / 1400));
+
+    /* Fond sombre complémentaire (vignette) */
+    gl.disable(gl.BLEND);
+    gl.useProgram(pFond);
+    gl.uniform1f(UF.iTime, t);
+    gl.bindBuffer(gl.ARRAY_BUFFER, tamponFond);
+    gl.enableVertexAttribArray(locFond);
+    gl.vertexAttribPointer(locFond, 2, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.disableVertexAttribArray(locFond);
+
+    /* Étoiles en mélange additif */
+    gl.enable(gl.BLEND);
+    gl.blendEquation(gl.FUNC_ADD);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    gl.useProgram(pEtoiles);
+    gl.uniformMatrix4fv(U.projectionMatrix, false, etat.projection);
+    gl.uniformMatrix4fv(U.viewMatrix, false, matVue(etat.camera, etat.visee));
+    gl.uniformMatrix4fv(U.modelMatrix, false, matRotationZ(etat.rotation));
+    gl.uniform1f(U.uTime, reduit ? 0 : t);
+    gl.uniform1f(U.uDrift, etat.derive);
+    gl.uniform1f(U.uOpacity, fondu * FOND.opacity);
+    gl.uniform3fv(U.uCursor, pointeur.monde);
+    gl.uniform1f(U.uActivity, reduit ? 0 : pointeur.activite);
+    for (const a of attributs) {
+      if (a.loc < 0) continue;
+      gl.bindBuffer(gl.ARRAY_BUFFER, a.b);
+      gl.enableVertexAttribArray(a.loc);
+      gl.vertexAttribPointer(a.loc, a.taille, gl.FLOAT, false, 0, 0);
+    }
+    gl.drawArrays(gl.POINTS, 0, n);
+    for (const a of attributs) if (a.loc >= 0) gl.disableVertexAttribArray(a.loc);
+  };
+
+  const boucle = (maintenant) => {
+    etat.boucle = 0;
+    if (document.hidden || animationsReduites()) return;
+    dessiner(maintenant);
+    etat.boucle = requestAnimationFrame(boucle);
+  };
+  const relancer = () => {
+    if (etat.boucle) cancelAnimationFrame(etat.boucle);
+    etat.boucle = 0;
+    etat.t0 = performance.now() / 1000;
+    if (animationsReduites()) dessiner(performance.now());
+    else if (!document.hidden) etat.boucle = requestAnimationFrame(boucle);
+  };
+  document.addEventListener('visibilitychange', relancer);
+  if (typeof mouvementReduit.addEventListener === 'function') mouvementReduit.addEventListener('change', relancer);
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (etat.boucle) cancelAnimationFrame(etat.boucle); canvas.hidden = true; });
+
+  redimensionner();
+  relancer();
+}
+
+/* ==========================================================================
+   9. DÉMARRAGE
+   ========================================================================== */
+
+function brancherInterface() {
+  /* Menu replié en rail d'icônes */
+  const appli = $('#app');
+  const boutonReplier = $('#btn-replier');
+  const appliquerRail = (rail) => {
+    appli.classList.toggle('rail', rail);
+    boutonReplier.setAttribute('aria-expanded', rail ? 'false' : 'true');
+    boutonReplier.setAttribute('aria-label', rail ? 'Déplier le menu' : 'Replier le menu');
+  };
+  const largeurAuto = () => window.innerWidth < 1360 && window.innerWidth > 720;
+  appliquerRail(largeurAuto());
+  boutonReplier.addEventListener('click', () => { app.railManuel = true; appliquerRail(!appli.classList.contains('rail')); });
+  $('#btn-sync-rail').addEventListener('click', () => { app.railManuel = true; appliquerRail(false); });
+  let largeurPrecedente = window.innerWidth;
+  window.addEventListener('resize', () => {
+    const l = window.innerWidth;
+    const franchi = (l < 1360) !== (largeurPrecedente < 1360);
+    largeurPrecedente = l;
+    if (!app.railManuel && franchi) appliquerRail(largeurAuto());
+  });
+
+  /* Interrupteurs, boutons du panneau */
+  $$('[data-sync="interrupteur"]').forEach((b) => b.addEventListener('click', basculerSynchronisation));
+  $$('[data-sync="connecter"]').forEach((b) => b.addEventListener('click', connecterFichier));
+  $$('[data-sync="importer"]').forEach((b) => b.addEventListener('click', ouvrirImport));
+  $$('[data-sync="reconnecter"]').forEach((b) => b.addEventListener('click', reconnecter));
+  $$('[data-action="effacer"]').forEach((b) => b.addEventListener('click', effacerDonnees));
+  $('#lien-evitement').addEventListener('click', (e) => { e.preventDefault(); $('#contenu').focus(); });
+  $('#entree-fichier').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; importerFichier(f); });
+  $('#dlg-annuler').addEventListener('click', () => $('#dlg-confirmer').close());
+  brancherDepot();
+
+  /* Navigation par l'adresse (#global, #bu-…) */
+  window.addEventListener('hashchange', () => {
+    const h = (location.hash || '#global').slice(1);
+    if (h === 'global' || h.startsWith('bu-')) changerVue(h);
+  });
+
+  /* Retour au premier plan : vérification immédiate */
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && sync.active) verifierMaintenant(); });
+
+  /* Le temps écoulé depuis la dernière mise à jour */
+  setInterval(() => { if (sync.statut === 'synchronise' || sync.statut === 'import') $$('[data-sync="texte"]').forEach((n) => { n.textContent = texteStatut(); }); }, 1000);
+
+  /* Redessiner les graphiques une fois les polices chargées */
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { for (const g of app.graphiques.values()) g.resize(); });
+  if (typeof mouvementReduit.addEventListener === 'function') mouvementReduit.addEventListener('change', () => { if (app.ecran) remplirEcran(false); });
+}
+
+function demarrer() {
+  if (!verifierCadre()) return;
+  if (typeof XLSX === 'undefined' || typeof echarts === 'undefined') {
+    app.etatEcran = 'erreur';
+    app.messageErreur = 'Les bibliothèques de lecture et de graphiques n\'ont pas pu être chargées. Vérifiez votre connexion à Internet puis réessayez.';
+    brancherInterface();
+    construireNavigation();
+    construireEcran();
+    definirStatut('erreur', 'Bibliothèques indisponibles.');
+    try { demarrerFond(); } catch (e) { /* fond facultatif */ }
+    const bouton = $('#contenu .bouton--principal');
+    if (bouton) { const clone = bouton.cloneNode(true); bouton.replaceWith(clone); clone.addEventListener('click', () => location.reload()); }
+    return;
+  }
+  app.vue = (location.hash || '#global').slice(1) || 'global';
+  brancherInterface();
+  construireNavigation();
+  rafraichirPanneau();
+  construireEcran();
+  try { demarrerFond(); } catch (e) { /* le fond est décoratif : l'application continue sans lui */ }
+  chargerAuDemarrage();
+}
+
+/* Point d'entrée pour les tests automatiques (lecture seule). */
+Object.defineProperty(window, '__atlas', { value: Object.freeze({ resultats: () => app.resultats, sync: () => ({ mode: sync.mode, statut: sync.statut, active: sync.active, raison: sync.raison }), neutraliser: neutraliserPourExport, lireNombre, lireDate }), configurable: false, writable: false });
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
+
+})();
+
+</script>
+</body>
+</html>
